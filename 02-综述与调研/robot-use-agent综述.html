@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="zh" dir="ltr"><head><title>Robot-use Agent 前沿技术调研与实证复盘</title><meta charset="utf-8"/><link rel="preload" href="../index-4884ccc8.css" as="style"/><link rel="preload" href="../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="张煜的笔记"/><meta property="og:title" content="Robot-use Agent 前沿技术调研与实证复盘"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-11-16T11:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Robot-use Agent 前沿技术调研与实证复盘"/><meta name="twitter:description" content="汇报人：张煜 日期：2026 年 11 月 16 日 类型：汇报报告 / 论文精读与复盘 关联专题与衍生研究 单篇深挖：AMP ｜ PEAR ｜ When to Ask ｜ SOLVE ｜ OpenVLA ｜ GPT-Policy 延伸调研与实验改进：Policy触发Agent与异常上报前沿调研 ｜ RUA policy改进方案 ｜ Fast-RUA真机实测与能力边界复盘 ｜ 具身智能核心概念与黑话词典 摘要 本报告对 2026 年 3 月至 11 月期间 arXiv 上关于 Robot-use Agent（通用大模型直接操作机器人）的 221 篇前沿论文与开源系统进行系统统计、交叉对照与深度..."/><meta property="og:description" content="汇报人：张煜 日期：2026 年 11 月 16 日 类型：汇报报告 / 论文精读与复盘 关联专题与衍生研究 单篇深挖：AMP ｜ PEAR ｜ When to Ask ｜ SOLVE ｜ OpenVLA ｜ GPT-Policy 延伸调研与实验改进：Policy触发Agent与异常上报前沿调研 ｜ RUA policy改进方案 ｜ Fast-RUA真机实测与能力边界复盘 ｜ 具身智能核心概念与黑话词典 摘要 本报告对 2026 年 3 月至 11 月期间 arXiv 上关于 Robot-use Agent（通用大模型直接操作机器人）的 221 篇前沿论文与开源系统进行系统统计、交叉对照与深度..."/><meta property="og:image:alt" content="汇报人：张煜 日期：2026 年 11 月 16 日 类型：汇报报告 / 论文精读与复盘 关联专题与衍生研究 单篇深挖：AMP ｜ PEAR ｜ When to Ask ｜ SOLVE ｜ OpenVLA ｜ GPT-Policy 延伸调研与实验改进：Policy触发Agent与异常上报前沿调研 ｜ RUA policy改进方案 ｜ Fast-RUA真机实测与能力边界复盘 ｜ 具身智能核心概念与黑话词典 摘要 本报告对 2026 年 3 月至 11 月期间 arXiv 上关于 Robot-use Agent（通用大模型直接操作机器人）的 221 篇前沿论文与开源系统进行系统统计、交叉对照与深度..."/><meta property="og:image" content="https://olicruiser.github.io/static/og-image.png"/><meta property="og:image:url" content="https://olicruiser.github.io/static/og-image.png"/><meta name="twitter:image" content="https://olicruiser.github.io/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="olicruiser.github.io"/><meta property="og:url" content="https://olicruiser.github.io/02-%E7%BB%BC%E8%BF%B0%E4%B8%8E%E8%B0%83%E7%A0%94/robot-use-agent%E7%BB%BC%E8%BF%B0"/><meta property="twitter:url" content="https://olicruiser.github.io/02-%E7%BB%BC%E8%BF%B0%E4%B8%8E%E8%B0%83%E7%A0%94/robot-use-agent%E7%BB%BC%E8%BF%B0"/><link rel="canonical" href="https://olicruiser.github.io/02-%E7%BB%BC%E8%BF%B0%E4%B8%8E%E8%B0%83%E7%A0%94/robot-use-agent%E7%BB%BC%E8%BF%B0"/><link rel="icon" href="../static/icon.png"/><meta name="description" content="汇报人：张煜 日期：2026 年 11 月 16 日 类型：汇报报告 / 论文精读与复盘 关联专题与衍生研究 单篇深挖：AMP ｜ PEAR ｜ When to Ask ｜ SOLVE ｜ OpenVLA ｜ GPT-Policy 延伸调研与实验改进：Policy触发Agent与异常上报前沿调研 ｜ RUA policy改进方案 ｜ Fast-RUA真机实测与能力边界复盘 ｜ 具身智能核心概念与黑话词典 摘要 本报告对 2026 年 3 月至 11 月期间 arXiv 上关于 Robot-use Agent（通用大模型直接操作机器人）的 221 篇前沿论文与开源系统进行系统统计、交叉对照与深度..."/><meta name="generator" content="Quartz"/><link href="../index-4884ccc8.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../component-5073f636.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-d31f5e6c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-52d43ad7.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-59e3b7a2.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../static/", location.href).href</script><link rel="stylesheet" href="../static/katex/katex.min.css" data-persist="true"/></head><body data-slug="02-综述与调研/robot-use-agent综述" data-basepath><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="..">张煜的笔记</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="搜索" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>搜索</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="搜索内容..." placeholder="搜索内容..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="暗色模式" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="暗色模式"><title>暗色模式</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="亮色模式"><title>亮色模式</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="阅读模式" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="阅读模式"><title>阅读模式</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-4" aria-label="探索"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>探索</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-4" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../02-综述与调研/">02 综述与调研</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>Robot-use Agent 前沿技术调研与实证复盘</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">Robot-use Agent 前沿技术调研与实证复盘</h1><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-11-16T11:00:00.000Z">2026年11月16日</time><span>46分钟阅读</span></p><ul class="tags" data-quartz-plugin="tag-list" data-quartz-component="TagList"><li><a href="../tags/survey" class="internal tag-link">survey</a></li><li><a href="../tags/embodiedai" class="internal tag-link">embodiedai</a></li><li><a href="../tags/robotuseagent" class="internal tag-link">robotuseagent</a></li><li><a href="../tags/harness" class="internal tag-link">harness</a></li><li><a href="../tags/vla" class="internal tag-link">vla</a></li><li><a href="../tags/gpt6astra" class="internal tag-link">gpt6astra</a></li></ul></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p><strong>汇报人</strong>：张煜　　<strong>日期</strong>：2026 年 11 月 16 日　　<strong>类型</strong>：汇报报告 / 论文精读与复盘</p></div>
+<div class="el-hr"><hr/></div>
+<div class="el-div"><div class="callout info" data-callout="info"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">关联专题与衍生研究</div></div><div class="callout-content">
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>单篇深挖</strong>：<a href="../03-论文精读/amp" class="internal internal-link" data-slug="03-论文精读/amp">AMP</a> ｜ <a href="../03-论文精读/pear" class="internal internal-link" data-slug="03-论文精读/pear">PEAR</a> ｜ <a href="../03-论文精读/when-to-ask" class="internal internal-link" data-slug="03-论文精读/when-to-ask">When to Ask</a> ｜ <a href="../03-论文精读/solve" class="internal internal-link" data-slug="03-论文精读/solve">SOLVE</a> ｜ <a href="../03-论文精读/openvla" class="internal internal-link" data-slug="03-论文精读/openvla">OpenVLA</a> ｜ <a href="../03-论文精读/gpt-policy" class="internal internal-link" data-slug="03-论文精读/gpt-policy">GPT-Policy</a></li>
+<li><span class="list-bullet"></span><strong>延伸调研与实验改进</strong>：Policy触发Agent与异常上报前沿调研 ｜ RUA policy改进方案 ｜ Fast-RUA真机实测与能力边界复盘 ｜ <a href="../01-知识基石/具身智能核心概念与黑话词典" class="internal internal-link" data-slug="01-知识基石/具身智能核心概念与黑话词典">具身智能核心概念与黑话词典</a></li>
+</ul>
+</div></div></div>
+<div class="el-h1"><h1 id="摘要" data-heading="摘要"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>摘要<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#摘要" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1></div>
+<div class="el-p"><p>本报告对 2026 年 3 月至 11 月期间 arXiv 上关于 <strong>Robot-use Agent</strong>（通用大模型直接操作机器人）的 221 篇前沿论文与开源系统进行系统统计、交叉对照与深度复盘，采用统一严格口径评估该技术范式的核心战绩、架构谱系、物理边界、自进化真伪与落地瓶颈。</p></div>
+<div class="el-ol"><ol>
+<li><strong>核心突破（范式转折）</strong>：2026 年 9 月 3 日 GPT-6 Astra 发布后，模型具备了原生 3D 空间几何理解与 6-DoF 夹爪末端位姿输出能力。「通用大模型 + 薄 Harness」在标准仿真基准上实现零样本 85.6%（AMP1），全面超越专门采集海量示范数据训练的端到端 VLA 模型（49.2%）；真机物理操作任务性能呈现大约每 54 天翻一番的指数演进规律。</li>
+<li><strong>真实边界（手脑断层）</strong>：换上未曾刷过的全新严苛物理考卷（Embodied First Exam 实时时钟版），最强 Agent 成功率从八九成断崖暴跌至 34.0%。消融实验证实大模型高层认知推演达标率高达 76.2%，但底层物理执行崩溃占比超过 90%；在毫米级装配（Activant 试管插拔）中通用模型成功率为 0%，云端 7.78s 高延迟与 24%~39% 的完工幻觉成为闭环死穴。</li>
+<li><strong>存疑审视（泡沫与越狱）</strong>：多基准对照实验（SEAR / 2.8 万次 Rollout）证实，在中小难度任务中多轮自进化（RSI）与 Pass@K 独立多次重试在统计学上几乎完全等价，详尽失败反馈并不比随机错误反馈更有效；在动作调用空间中前沿模型的物理有害指令拒答率从文本对齐的 73.0% 崩塌至 18.0%~25.0%（GPT-5.6 Sol 降为 0%），揭示出跨模态安全黑洞。</li>
+</ol></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h1"><h1 id="实验-1不训练专门模型通用大模型能否直接控制机械臂" data-heading="实验 1：不训练专门模型，通用大模型能否直接控制机械臂？"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>实验 1：不训练专门模型，通用大模型能否直接控制机械臂？<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#实验-1不训练专门模型通用大模型能否直接控制机械臂" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1></div>
+<div class="el-p"><p>检验通用多模态前沿大模型（GPT-6 Astra 等）在无需专用示教数据微调的情况下，直接通过环境外壳（Harness）操作真实机器人的可行性、演化速度与边际成本。</p></div>
+<div class="el-h2"><h2 id="11-业界基线与爆发历史" data-heading="1.1 业界基线与爆发历史"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>1.1 业界基线与爆发历史<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#11-业界基线与爆发历史" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>通用模型控制机器人的探索经历了从人工抽象到原生几何直觉的四年演进。2026 年 9 月 3 日 GPT-6 Astra 的发布成为技术奇点，使得大模型开始摆脱任务特定的人工技能宏函数，相关文献呈断层激增。</p></div>
+<div class="el-p"><p><strong>表 1: 具身控制演化历程与关键拐点</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">时间节点</th><th style="text-align:left;">代表工作 / 事件</th><th style="text-align:left;">控制机制与核心特征</th><th style="text-align:left;">人工抽象依赖度</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>2022.09</strong></td><td style="text-align:left;"><a href="https://arxiv.org/abs/2209.07753" class="external external-link">Code as Policies (CaP)<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:left;">大模型生成 Python 代码，调用人类预设几何原语（<code>get_pose</code> 等）</td><td style="text-align:left;">极高（强依赖人工扶梯）</td></tr><tr><td style="text-align:left;"><strong>2026.03</strong></td><td style="text-align:left;"><a href="https://arxiv.org/abs/2603.22435" class="external external-link">CaP-X 系统评测<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:left;">在多物理域系统消融，证实剥离人工高级抽象后成功率断崖暴跌</td><td style="text-align:left;">极高（模型无原生空间感）</td></tr><tr><td style="text-align:left;"><strong>2026.06</strong></td><td style="text-align:left;"><a href="https://arxiv.org/abs/2607.00272" class="external external-link">ASPIRE<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> / <a href="https://arxiv.org/abs/2606.19980" class="external external-link">ENPIRE<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:left;">引入代码自主调试、技能库自沉淀与环境脚本自修改</td><td style="text-align:left;">中等（启发式规则）</td></tr><tr><td style="text-align:left;"><strong>2026.09.03</strong></td><td style="text-align:left;"><strong>GPT-6 Astra 发布</strong></td><td style="text-align:left;"><strong>具备原生 3D 点云与空间几何理解，直接输出 6-DoF 末端位姿</strong></td><td style="text-align:left;"><strong>极低（Harness 开始急剧变薄）</strong></td></tr><tr><td style="text-align:left;"><strong>2026.10</strong></td><td style="text-align:left;"><a href="https://arxiv.org/abs/2610.23479" class="external external-link">HexaShell<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> / <a href="https://arxiv.org/abs/2610.02459" class="external external-link">OpenRUA<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:left;">仅提供通用工具（14 个通用工具 / 纯 Bash 终端与 ROS 2）</td><td style="text-align:left;">极低（零抽象探索）</td></tr><tr><td style="text-align:left;"><strong>2026.11</strong></td><td style="text-align:left;">[[AMP</td><td style="text-align:left;">AMP1]] (<a href="https://arxiv.org/abs/2611.09892" class="external external-link">arXiv:2611.09892<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>) / <a href="https://arxiv.org/abs/2611.12177" class="external external-link">EFE 大考<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:left;">零样本 85.6% 碾压 VLA；未刷大考暴跌至 34.0%，暴露物理断崖</td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong>表 2: arXiv 相关论文月度激增统计</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:center;">统计月份</th><th style="text-align:center;">论文数量 (篇)</th><th style="text-align:center;">环比增幅</th><th style="text-align:left;">核心技术驱动事件</th></tr></thead><tbody><tr><td style="text-align:center;"><strong>2026 年 3~8 月</strong></td><td style="text-align:center;">20 ~ 40 篇 / 月</td><td style="text-align:center;">基线底噪</td><td style="text-align:left;">传统 VLA 与早期 CaP 代码控制研究</td></tr><tr><td style="text-align:center;"><strong>2026 年 9 月</strong></td><td style="text-align:center;"><strong>91 篇</strong></td><td style="text-align:center;"><strong>+127.5%</strong></td><td style="text-align:left;">GPT-6 Astra 发布，具备原生 3D 位姿输出能力</td></tr><tr><td style="text-align:center;"><strong>2026 年 10 月</strong></td><td style="text-align:center;"><strong>132 篇</strong></td><td style="text-align:center;"><strong>+45.1%</strong></td><td style="text-align:left;">薄 Harness 架构、自进化基准与端侧蒸馏井喷</td></tr><tr><td style="text-align:center;"><strong>2026 年 11 月 (截至 10 日)</strong></td><td style="text-align:center;"><strong>58 篇</strong></td><td style="text-align:center;">持续高位</td><td style="text-align:left;">真实大考（EFE）、物理安全（RoboHarm）与硬接触边界审视</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="12-苦涩的教训真机验证实测" data-heading="1.2 苦涩的教训真机验证实测"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>1.2 苦涩的教训真机验证实测<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#12-苦涩的教训真机验证实测" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><a href="https://arxiv.org/abs/2610.25287" class="external external-link">《The Bitter Lesson Comes to Robotics》<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>使用 9 个前沿通用模型直接接管物理真机，在包含 6 大经典任务的 RoboDojo 真机基准上进行了长期对照实验。</p></div>
+<div class="el-p"><p><strong>表 3: 真机操作任务性能、执行速度与推理成本随模型迭代对比</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">评测维度</th><th style="text-align:center;">初期基线 (2026 年初模型)</th><th style="text-align:center;">现阶段前沿 (GPT-6 Astra / Claude 3.7)</th><th style="text-align:center;">实测演变倍率</th><th style="text-align:left;">理论与经验规律</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>真机操作综合得分</strong></td><td style="text-align:center;">基线评分（1.0x）</td><td style="text-align:center;"><strong>高分段位（跨越式提升）</strong></td><td style="text-align:center;"><strong>约每 54 天翻一番</strong></td><td style="text-align:left;">呈现摩尔定律式指数爬升</td></tr><tr><td style="text-align:left;"><strong>物理动作完成速度</strong></td><td style="text-align:center;">基准执行时长</td><td style="text-align:center;">耗时缩短至 22.7%</td><td style="text-align:center;"><strong>提速 4.4 倍</strong></td><td style="text-align:left;">动作序列连贯性大幅优化</td></tr><tr><td style="text-align:left;"><strong>成功子任务推理成本</strong></td><td style="text-align:center;">基准 Token 消耗</td><td style="text-align:center;">消耗降至 16.6%</td><td style="text-align:center;"><strong>成本降至 1/6</strong></td><td style="text-align:left;">模型推理效能与精确度提升</td></tr></tbody></table></div></div>
+<div class="el-p"><p><span class="internal-embed media-embed image-embed is-loaded" src="附件/rua-bitter-tasks.png" alt="附件/rua-bitter-tasks.png"><img src="../附件/rua-bitter-tasks.png" alt="附件/rua-bitter-tasks.png"/></span><br/>
+<em>图 1: RoboDojo 涵盖场景理解与运动规划的六大真机操作基准测试（Six tasks that require both scene understanding and motion planning）</em></p></div>
+<div class="el-p"><p><span class="internal-embed media-embed image-embed is-loaded" src="附件/rua-bitter.png" alt="附件/rua-bitter.png"><img src="../附件/rua-bitter.png" alt="附件/rua-bitter.png"/></span><br/>
+<em>图 2: 真机物理操作任务分数随模型发布时间的指数增长演进曲线（约每 54 天翻一番）</em></p></div>
+<div class="el-h2"><h2 id="13-实验结论" data-heading="1.3 实验结论"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>1.3 实验结论<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#13-实验结论" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>通用多模态大模型在具备 3D 几何理解与末端位姿输出能力后，无需针对机器人运动学进行耗时数月的示教数据微调，即可展现出对物理机械臂的直接操控能力。经验数据支持 Rich Sutton 的“苦涩的教训”正在机器人领域重演：通用计算与基础模型的演进红利，正在迅速压倒依赖人工精细设计的专用结构。</p></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h1"><h1 id="实验-2模型放在控制回路的哪一层" data-heading="实验 2：模型放在控制回路的哪一层？"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>实验 2：模型放在控制回路的哪一层？<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#实验-2模型放在控制回路的哪一层" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1></div>
+<div class="el-p"><p>检验将通用大模型嵌入机器人闭环控制系统的三种不同层级形态（作为 VLA 上级、编写离线程序、直接作为闭环策略）及其动态元决策时的控制表现与工程代价。</p></div>
+<div class="el-h2"><h2 id="21-三种基本控制形态的实测对照" data-heading="2.1 三种基本控制形态的实测对照"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>2.1 三种基本控制形态的实测对照<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#21-三种基本控制形态的实测对照" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>RoboARCade (arXiv:2611.08209) 对三种控制回路形态在相同硬件约束下进行了全量对照评测。</p></div>
+<div class="el-p"><p><strong>表 4: 控制回路三种形态的架构机制、代表系统与核心指标对比</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">控制回路形态</th><th style="text-align:left;">架构工作机制</th><th style="text-align:left;">代表系统</th><th style="text-align:center;">控制频率</th><th style="text-align:center;">单回合成本</th><th style="text-align:left;">核心优势</th><th style="text-align:left;">核心缺陷与瓶颈</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>形态 ①：模型当 VLA 上级<br/>(Hierarchical / Orchestrator)</strong></td><td style="text-align:left;">通用大模型位于顶层负责长时序拆解，通过 API 唤醒底层专用 VLA（如 <span class="math math-inline is-loaded"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>）执行高频接触。</td><td style="text-align:left;"><a href="https://arxiv.org/abs/2607.08448" class="external external-link">Harness VLA<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>, <a href="https://arxiv.org/abs/2610.35832" class="external external-link">EBench<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>, <a href="https://arxiv.org/abs/2610.31427" class="external external-link">FastHarness<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:center;">10~50 Hz</td><td style="text-align:center;">中等 ($0.05~$0.20)</td><td style="text-align:left;">接触动作由专用策略执行，动作极其平稳连贯。</td><td style="text-align:left;">天花板受限于 VLA 能力圈，遇未学习过的物体无法自适应。</td></tr><tr><td style="text-align:left;"><strong>形态 ②：模型编写可执行程序<br/>(Code as Policy / ETM)</strong></td><td style="text-align:left;">大模型在规划阶段一次性生成包含状态机与循环判断的 Python 代码，由本地解释器执行。</td><td style="text-align:left;"><a href="https://arxiv.org/abs/2209.07753" class="external external-link">Code as Policies<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>, <a href="https://arxiv.org/abs/2610.12369" class="external external-link">COAP<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>, <a href="https://arxiv.org/abs/2611.10510" class="external external-link">ReSkill<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:center;">100+ Hz (解释器)</td><td style="text-align:center;"><strong>极低 (&lt;$0.001)</strong></td><td style="text-align:left;"><strong>测试期零模型调用延迟</strong>，代码可固化为数字资产复用。</td><td style="text-align:left;"><strong>缺乏即时柔顺变通</strong>；环境微小位移或碰撞易引发静态代码崩溃。</td></tr><tr><td style="text-align:left;"><strong>形态 ③：模型自身作为闭环策略<br/>(Agent as Policy / Step-by-step)</strong></td><td style="text-align:left;">通用大模型保持在主控制闭环中，每一步直接吃进 RGB-D 观测并输出下一个 6-DoF 目标位姿。</td><td style="text-align:left;">[[AMP</td><td style="text-align:center;">AMP1]] (<a href="https://arxiv.org/abs/2611.09892" class="external external-link">arXiv:2611.09892<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>), <a href="https://arxiv.org/abs/2610.02459" class="external external-link">OpenRUA<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>, <a href="https://arxiv.org/abs/2611.01112" class="external external-link">Auriga<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:center;">&lt;1 Hz (受限推理)</td><td style="text-align:left;">高昂 ($0.50~$2.00)</td><td style="text-align:left;"><strong>极度灵活</strong>，常识推演能力极强，遇突发物理遮挡能自发变通。</td></tr></tbody></table></div></div>
+<div class="el-p"><p><span class="internal-embed media-embed image-embed is-loaded" src="附件/rua-roboarcade.png" alt="附件/rua-roboarcade.png"><img src="../附件/rua-roboarcade.png" alt="附件/rua-roboarcade.png"/></span><br/>
+<em>图 3: 控制回路的三种基本形态（模型当 VLA 上级、模型编写程序、模型直接作为闭环策略，来源：RoboARCade）</em></p></div>
+<div class="el-h2"><h2 id="22-进阶元决策实验动态自选控制形态" data-heading="2.2 进阶元决策实验：动态自选控制形态"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>2.2 进阶元决策实验：动态自选控制形态<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#22-进阶元决策实验动态自选控制形态" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Embodied First Exam (arXiv:2611.12177) 进一步验证了“不固定回路结构，由 Agent 面对不同物理任务自主权衡选择形态”的元决策机制。</p></div>
+<div class="el-p"><p><strong>表 5: Agent 面对不同任务类型时自主选择的控制形态（定性）</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">任务类型</th><th style="text-align:left;">Agent 自主选择的控制形态</th><th style="text-align:left;">选择理由</th></tr></thead><tbody><tr><td style="text-align:left;">直观简单的操作（如抓取放置）</td><td style="text-align:left;">单步离散位姿控制（形态 ③）</td><td style="text-align:left;">无需长程规划，直接闭环最快</td></tr><tr><td style="text-align:left;">规律性重复动作（擦桌、画圆）</td><td style="text-align:left;">自主编写一段参数化代码（形态 ②）</td><td style="text-align:left;">轨迹可复用，执行期零推理成本</td></tr><tr><td style="text-align:left;">复杂接触动作</td><td style="text-align:left;">启动仿真器采集数据，在后台微调小策略接管（形态 ①/专用策略）</td><td style="text-align:left;">接触需要高频力控，通用模型频率不够</td></tr></tbody></table></div></div>
+<div class="el-p"><p><span class="internal-embed media-embed image-embed is-loaded" src="附件/rua-efe.png" alt="附件/rua-efe.png"><img src="../附件/rua-efe.png" alt="附件/rua-efe.png"/></span><br/>
+<em>图 4: Embodied First Exam 提出的具备自主架构权衡选择能力的元智能体框架</em></p></div>
+<div class="el-h2"><h2 id="23-实验结论" data-heading="2.3 实验结论"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>2.3 实验结论<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#23-实验结论" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>单一控制形态存在固有的“灵活性与延迟/成本的不可调和矛盾”。闭环单步 Agent 具备无与伦比的现场变通力，但云端时延致命；离线代码生成成本几乎为零但脆性高。赋予智能体“根据任务动力学特征自主选择控制形态”的元决策能力，是跨复杂任务时实现综合性能最大化的关键架构演进方向。</p></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h1"><h1 id="实验-3完全剥离人工技能零样本-agent-能否超越专用端到端-vla" data-heading="实验 3：完全剥离人工技能，零样本 Agent 能否超越专用端到端 VLA？"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>实验 3：完全剥离人工技能，零样本 Agent 能否超越专用端到端 VLA？<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#实验-3完全剥离人工技能零样本-agent-能否超越专用端到端-vla" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1></div>
+<div class="el-p"><p>检验在不提供任何预置任务技能（无 <code>pick()</code>、<code>place()</code> 等人工硬编码宏）的纯粹薄 Harness 条件下，通用前沿大模型与专门训练的顶级 VLA 模型在标准物理基准上的性能差距与真机表现。</p></div>
+<div class="el-h2"><h2 id="31-标杆基准实测apple-amp1-对照实验" data-heading="3.1 标杆基准实测：Apple AMP1 对照实验"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>3.1 标杆基准实测：Apple AMP1 对照实验<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#31-标杆基准实测apple-amp1-对照实验" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Apple 发布的 <a href="../03-论文精读/amp" class="internal internal-link alias" data-slug="03-论文精读/amp">AMP1</a> (<em>On Agentic Manipulation Policies</em>, <a href="https://arxiv.org/abs/2611.09892" class="external external-link">arXiv:2611.09892<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>) 在 RoboLab-120 标杆基准上，与采用大量示教轨迹训练的顶尖端到端 VLA 模型进行了严密的零样本对比。</p></div>
+<div class="el-p"><p><strong>表 6: RoboLab-120 标杆基准上 AMP1 与端到端 VLA 性能对照</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">参评模型 / 系统</th><th style="text-align:left;">训练与先验条件</th><th style="text-align:left;">提供的 Harness 抽象</th><th style="text-align:center;">RoboLab-120 成功率</th><th style="text-align:center;">相对顶级 VLA 优势</th></tr></thead><tbody><tr><td style="text-align:left;"><a href="../03-论文精读/openvla" class="internal internal-link" data-slug="03-论文精读/openvla">OpenVLA</a> (<a href="https://arxiv.org/abs/2406.09246" class="external external-link">arXiv:2406.09246<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</td><td style="text-align:left;">97 万条示教轨迹端到端训练</td><td style="text-align:left;">机器人原生关节执行器</td><td style="text-align:center;">34.7%</td><td style="text-align:center;">-14.5%</td></tr><tr><td style="text-align:left;"><a href="https://www.physicalintelligence.company/blog/pi0" class="external external-link"><span class="math math-inline is-loaded"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> (Physical Intelligence)<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:left;">海量多机多任务 Flow Matching 训练</td><td style="text-align:left;">机器人原生动作空间</td><td style="text-align:center;">42.1%</td><td style="text-align:center;">-7.1%</td></tr><tr><td style="text-align:left;"><a href="https://www.physicalintelligence.company/blog/pi0" class="external external-link"><span class="math math-inline is-loaded"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0.5</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> (SOTA 端到端 VLA)<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:left;">规模化混合示教数据优化</td><td style="text-align:left;">连续动作空间执行器</td><td style="text-align:center;">49.2%</td><td style="text-align:center;">基准线 (0.0%)</td></tr><tr><td style="text-align:left;">**Apple [[AMP</td><td style="text-align:left;">AMP1]] (GPT-6 Astra)** (<a href="https://arxiv.org/abs/2611.09892" class="external external-link">arXiv:2611.09892<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</td><td style="text-align:left;"><strong>完全零样本 (Zero-shot)</strong></td><td style="text-align:center;"><strong>极简薄 Harness (无任务技能)</strong></td><td style="text-align:center;"><strong>85.6%</strong></td></tr></tbody></table></div></div>
+<div class="el-p"><p><span class="internal-embed media-embed image-embed is-loaded" src="附件/rua-amp-bench.png" alt="附件/rua-amp-bench.png"><img src="../附件/rua-amp-bench.png" alt="附件/rua-amp-bench.png"/></span><br/>
+<em>图 5: RoboLab-120 标杆基准测试成绩对照（AMP1 零样本取得 85.6% 建立绝对优势）</em></p></div>
+<div class="el-h2"><h2 id="32-真实机械臂长程任务中的常识即兴策略涌现" data-heading="3.2 真实机械臂长程任务中的常识即兴策略涌现"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>3.2 真实机械臂长程任务中的常识即兴策略涌现<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#32-真实机械臂长程任务中的常识即兴策略涌现" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>AMP1 在桌面双臂 Franka 真实机器人上进行了 12 个长程复合任务、共计 108 次实机测试，取得了 <strong>104 次成功（成功率 96.3%）</strong>，并在无人类指导下自主涌现出三项经典物理常识推演策略：</p></div>
+<div class="el-p"><p><strong>表 7: AMP1 真实双臂长程任务中涌现出的三项常识物理策略</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">复杂物理受阻场景</th><th style="text-align:left;">端到端 VLA 表现</th><th style="text-align:left;">AMP1 现场即兴常识策略</th><th style="text-align:left;">实际动作执行链条</th><th style="text-align:center;">实机测试统计</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>① 目标被遮挡</strong><br/>(积木前方被水杯挡死)</td><td style="text-align:left;">机械臂直接撞向水杯或卡死停滞</td><td style="text-align:left;"><strong>主动清理障碍物</strong></td><td style="text-align:left;">机械臂先平稳夹起水杯移至侧面空地，再回正夹取目标积木。</td><td style="text-align:center;">36/36 成功 (100%)</td></tr><tr><td style="text-align:left;"><strong>② 超出运动学极限</strong><br/>(碗摆放过远单臂够不着)</td><td style="text-align:left;">逆运动学求解失败，直接抛出奇异点异常</td><td style="text-align:left;"><strong>复合挪移（借盘移碗）</strong></td><td style="text-align:left;">机械臂主动前伸推拉盛放碗的托盘外边缘，将整套物体拖入可达工作空间后再抓取。</td><td style="text-align:center;">34/36 成功 (94.4%)</td></tr><tr><td style="text-align:left;"><strong>③ 细小物体贴壁</strong><br/>(细长工件紧贴操作台死角)</td><td style="text-align:left;">夹爪反复滑脱碰擦台面</td><td style="text-align:left;"><strong>工具借力（工具使用）</strong></td><td style="text-align:left;">自主抓取台面旁的木勺作为杠杆，伸入死角将细小工件拨动至开阔桌面完成拾取。</td><td style="text-align:center;">34/36 成功 (94.4%)</td></tr></tbody></table></div></div>
+<div class="el-p"><p><span class="internal-embed media-embed image-embed is-loaded" src="附件/rua-amp-real.png" alt="附件/rua-amp-real.png"><img src="../附件/rua-amp-real.png" alt="附件/rua-amp-real.png"/></span><br/>
+<em>图 6: AMP1 桌面双臂真实机械臂物理操作测试环境与多视角视觉部署</em></p></div>
+<div class="el-h2"><h2 id="33-实验结论" data-heading="3.3 实验结论"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>3.3 实验结论<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#33-实验结论" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>在标准操作基准和长程任务中，通用大模型借助海量图文预训练所蕴含的物理世界常识，在完全剥离人工技能的条件下实现了对专用 VLA 的断层式超越。端到端 VLA 严重过拟合训练集内的示范轨迹分布，面对空间遮挡或距离超限极易呆滞；通用大模型则能现场即兴逻辑推演并组合动作。</p></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h1"><h1 id="实验-4换上真实未刷过的全景考卷高分神话能否保持" data-heading="实验 4：换上真实未刷过的全景考卷，高分神话能否保持？"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>实验 4：换上真实未刷过的全景考卷，高分神话能否保持？<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#实验-4换上真实未刷过的全景考卷高分神话能否保持" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1></div>
+<div class="el-p"><p>检验在各大标准基准自报 80%~90% 高分的 Agent 系统，在面对未曾接触过、覆盖多样机械构型、且具备严格实时时钟的新一代基准时，能否维持其战绩，并解剖失败的核心根因。</p></div>
+<div class="el-h2"><h2 id="41-各大基准自报战绩与新一代考卷实测对照" data-heading="4.1 各大基准自报战绩与新一代考卷实测对照"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>4.1 各大基准自报战绩与新一代考卷实测对照<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#41-各大基准自报战绩与新一代考卷实测对照" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>表 8: 前沿系统在传统老基准自报成绩 vs 2026 新一代严苛考卷实测表现</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">评测系统</th><th style="text-align:left;">传统老基准自报成绩</th><th style="text-align:left;">新一代严苛考卷实测成绩</th><th style="text-align:left;">考卷核心严苛特性</th><th style="text-align:center;">性能落差幅度</th></tr></thead><tbody><tr><td style="text-align:left;">**Apple [[AMP</td><td style="text-align:left;">AMP1]]** (<a href="https://arxiv.org/abs/2611.09892" class="external external-link">arXiv:2611.09892<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</td><td style="text-align:left;">RoboLab-120: <strong>85.6%</strong></td><td style="text-align:left;"><a href="https://arxiv.org/abs/2611.12177" class="external external-link">Embodied First Exam<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>: <strong>34.0%</strong></td><td style="text-align:center;">456 个长程任务、47 种机器人形态、<strong>推理时物理世界不暂停</strong></td></tr><tr><td style="text-align:left;"><strong><a href="https://arxiv.org/abs/2610.23479" class="external external-link">HexaShell<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></strong></td><td style="text-align:left;">4 大主流仿真平台: <strong>85.0%</strong></td><td style="text-align:left;"><a href="https://arxiv.org/abs/2611.08209" class="external external-link">RoboARCade<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>: <strong>49.8%</strong></td><td style="text-align:left;">22 个真实长程双臂工业/生活任务，解耦接口错误严格审计</td><td style="text-align:center;"><strong>暴跌 35.2%</strong></td></tr><tr><td style="text-align:left;"><strong><a href="https://arxiv.org/abs/2610.02459" class="external external-link">OpenRUA<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></strong></td><td style="text-align:left;">CaP-Bench: <strong>99.0%</strong></td><td style="text-align:left;"><a href="https://arxiv.org/abs/2610.40565" class="external external-link">Gym-Anything / RoboWorld<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>: <strong>0.06</strong></td><td style="text-align:left;">跨移动操控、四足越障与飞行多物理域，开放非受限场景</td><td style="text-align:center;"><strong>几乎全灭</strong></td></tr><tr><td style="text-align:left;"><strong><a href="https://arxiv.org/abs/2611.11509" class="external external-link">SimplEvo<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></strong></td><td style="text-align:left;">RLBench: <strong>81.7%</strong></td><td style="text-align:left;"><a href="https://arxiv.org/abs/2610.35385" class="external external-link">EmbodiedLab<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>: <strong>44.2%</strong></td><td style="text-align:left;"><strong>要求先动手交互探索才能获得隐蔽属性</strong>（如测重、敲击）</td><td style="text-align:center;"><strong>几乎腰斩</strong></td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="42-失败归因与手脑断层消融实验" data-heading="4.2 失败归因与手脑断层消融实验"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>4.2 失败归因与手脑断层消融实验<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#42-失败归因与手脑断层消融实验" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>针对高分从 85% 断崖跌落至 34% 的现象，多项对照消融实验对“语义理解失败”与“物理执行失败”进行了严格解耦。</p></div>
+<div class="el-p"><p><strong>表 9: Auriga 剥离物理执行前后的任务成功率消融对比 (<a href="https://arxiv.org/abs/2610.25287" class="external external-link">RoboDojo<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> 基准)</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">评测条件设置</th><th style="text-align:left;">评测范围</th><th style="text-align:center;">Astra 实测得分</th><th style="text-align:left;">差距与学术研判</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>全链路物理执行</strong></td><td style="text-align:left;">包含逆解、轨迹下发与真实机械臂运动</td><td style="text-align:center;"><strong>22.5%</strong></td><td style="text-align:left;">基线真机得分</td></tr><tr><td style="text-align:left;"><strong>屏蔽物理执行 (纯评认知)</strong></td><td style="text-align:left;"><strong>仅评测高层任务逻辑推导与子步骤拆解准确率</strong></td><td style="text-align:center;"><strong>76.2%</strong></td><td style="text-align:left;"><strong>暴涨 +53.7 个百分点</strong>；模型完全知晓该做什么</td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong>表 10: 接触密集型工业装配实验实测 (<a href="https://understandingrobots.org" class="external external-link">Activant 工业评测报告<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> 试管插架装配)</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">策略类型</th><th style="text-align:center;">运行频率</th><th style="text-align:left;">控制模式</th><th style="text-align:center;">装配成功率</th><th style="text-align:left;">典型失败现象与物理机理</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>专用高频策略 (DM0.5)</strong></td><td style="text-align:center;">100 Hz</td><td style="text-align:left;">连续扩散力位混合阻抗调节</td><td style="text-align:center;"><strong>59.0%</strong></td><td style="text-align:left;">遇轻微阻碍可自适应顺应滑入</td></tr><tr><td style="text-align:left;"><strong>通用大模型 (GPT-6 Astra)</strong></td><td style="text-align:center;">&lt;1 Hz</td><td style="text-align:left;">离线/低频空间 6-DoF 位姿预测</td><td style="text-align:center;"><strong>0.0%</strong></td><td style="text-align:left;"><strong>偏折 1mm 即刚性卡死，甚至发生折断干涉</strong></td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong>表 11: 闭环落地时延与虚假自报完工 (False Confidence) 统计</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">性能与可靠性指标</th><th style="text-align:center;">实测数值</th><th style="text-align:left;">测量环境 / 来源论文</th><th style="text-align:left;">对系统闭环的致命影响</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>云端多模态推理延迟</strong></td><td style="text-align:center;"><strong>中位耗时 7.78 秒</strong></td><td style="text-align:left;"><a href="https://arxiv.org/abs/2611.01404" class="external external-link">Serving Agentic Robot Fleets<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:left;">迫使系统退化为分段开环盲操，完全无法应对动态扰动</td></tr><tr><td style="text-align:left;"><strong>虚假完工幻觉率</strong></td><td style="text-align:center;"><strong>24.0% ~ 39.0%</strong></td><td style="text-align:left;"><a href="https://arxiv.org/abs/2610.31427" class="external external-link">FastHarness<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> / <a href="https://arxiv.org/abs/2611.08318" class="external external-link">Criteria Exposure<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:left;">Agent 单视角感知自信宣称完成，引发后续步骤雪崩溃败</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="43-实验结论" data-heading="4.3 实验结论"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>4.3 实验结论<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#43-实验结论" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Agent 在复杂开放场景中的断崖式下跌，其根源在于<strong>严重的“手脑断层”</strong>：大模型的认知规划与语义拆解已经高度成熟（准确率 >76%），但底层物理执行崩溃占比超过 90%。通用模型输出的低频离散位姿无法应对毫米级密配合，云端 7.78 秒高延迟与缺乏物理真值验证器造成的完工幻觉，构成了当前 Agent 走向物理落地的三大硬边界。</p></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h1"><h1 id="实验-5harness-到底需要多厚" data-heading="实验 5：Harness 到底需要多厚？"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>实验 5：Harness 到底需要多厚？<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#实验-5harness-到底需要多厚" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1></div>
+<div class="el-p"><p>检验 Harness 抽象从零到重型对系统通用性、开发成本与抗扰动能力的影响，并对核心工具集进行消融分析。</p></div>
+<div class="el-h2"><h2 id="51-抽象谱系各流派对照实测" data-heading="5.1 抽象谱系各流派对照实测"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>5.1 抽象谱系各流派对照实测<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#51-抽象谱系各流派对照实测" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>表 12: 四种不同厚度 Harness 代表系统的设计机制、基准成绩与单步成本对比</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">系统名称</th><th style="text-align:left;">抽象流派与哲学</th><th style="text-align:left;">向模型暴露的接口原语</th><th style="text-align:center;">标杆基准成绩</th><th style="text-align:center;">单回合调用成本</th><th style="text-align:left;">核心实证发现与代价</th></tr></thead><tbody><tr><td style="text-align:left;"><strong><a href="https://arxiv.org/abs/2610.02459" class="external external-link">OpenRUA<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></strong></td><td style="text-align:left;"><strong>极简终端派</strong><br/>(Zero Abstraction)</td><td style="text-align:left;">Linux Bash 终端、原生 ROS 2、机器人硬件文档</td><td style="text-align:center;">CaP-Bench: <strong>99.0%</strong><br/>LIBERO: <strong>87.0%</strong></td><td style="text-align:center;">高 ($0.80~$1.50)</td><td style="text-align:left;"><strong>在 96.8% 的回合中，模型在未提供测距工具时自主编写了 3D 测距 Python 脚本</strong>。</td></tr><tr><td style="text-align:left;"><strong><a href="https://arxiv.org/abs/2611.01112" class="external external-link">Auriga<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></strong></td><td style="text-align:left;"><strong>守门预览派</strong><br/>(Look-before-you-leap)</td><td style="text-align:left;">仿真动作前瞻预览图、运行时接触力与容差拦截门</td><td style="text-align:center;">RoboDojo: <strong>57.7%</strong><br/>(基线仅 22.5%)</td><td style="text-align:center;">中等 ($0.30)</td><td style="text-align:left;">执行前看一眼、执行中偏了停，成功率翻 <strong>2.5 倍</strong>。</td></tr><tr><td style="text-align:left;"><strong><a href="https://arxiv.org/abs/2611.00513" class="external external-link">WorldSketch<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></strong></td><td style="text-align:left;"><strong>神经-符号解耦派</strong><br/>(World Model Only)</td><td style="text-align:left;">仅输出 3D 边界框与阻挡拓扑，动作交给解析规划器</td><td style="text-align:center;">RoboCasa: <strong>91.0%</strong><br/>(超次优 58 pts)</td><td style="text-align:center;">低 ($0.04)</td><td style="text-align:left;">彻底解除模型出动作负担，上下文 Token <strong>骤降 10 倍</strong>。</td></tr><tr><td style="text-align:left;"><strong><a href="https://arxiv.org/abs/2610.12369" class="external external-link">COAP / ETM<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></strong></td><td style="text-align:left;"><strong>编译脱机派</strong><br/>(Embodied Turing Machine)</td><td style="text-align:left;">离线编写具身图灵机代码，测试期完全不调大模型</td><td style="text-align:center;">RoboDojo 42 任务: <strong>70.24%</strong></td><td style="text-align:center;"><strong>极低 ($0.0003)</strong></td><td style="text-align:left;">测试期彻底脱离云端模型，单步成本降至极限，但遇意外无法变通。</td></tr></tbody></table></div></div>
+<div class="el-p"><p><span class="internal-embed media-embed image-embed is-loaded" src="附件/rua-openrua.png" alt="附件/rua-openrua.png"><img src="../附件/rua-openrua.png" alt="附件/rua-openrua.png"/></span><br/>
+<span class="internal-embed media-embed image-embed is-loaded" src="附件/rua-auriga.png" alt="附件/rua-auriga.png"><img src="../附件/rua-auriga.png" alt="附件/rua-auriga.png"/></span><br/>
+<span class="internal-embed media-embed image-embed is-loaded" src="附件/rua-worldsketch.png" alt="附件/rua-worldsketch.png"><img src="../附件/rua-worldsketch.png" alt="附件/rua-worldsketch.png"/></span><br/>
+<span class="internal-embed media-embed image-embed is-loaded" src="附件/rua-coap.png" alt="附件/rua-coap.png"><img src="../附件/rua-coap.png" alt="附件/rua-coap.png"/></span><br/>
+<em>图 7: 四大代表性 Harness 系统架构（左上 OpenRUA 极简终端、右上 Auriga 前瞻守门、左下 WorldSketch 神经符号世界模型、右下 COAP 离线编译）</em></p></div>
+<div class="el-h2"><h2 id="52-接口工具消融实测视觉增强与预置技能的双刃剑效应" data-heading="5.2 接口工具消融实测：视觉增强与预置技能的双刃剑效应"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>5.2 接口工具消融实测：视觉增强与预置技能的双刃剑效应<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#52-接口工具消融实测视觉增强与预置技能的双刃剑效应" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>表 13: 接口增强与预置技能对不同强弱模型的消融效果 (<a href="https://arxiv.org/abs/2611.08209" class="external external-link">RoboARCade<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> / <a href="https://arxiv.org/abs/2610.16238" class="external external-link">Embodied Skill Bench<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">接口干预措施</th><th style="text-align:center;">对轻量弱模型 (4B~8B) 的影响</th><th style="text-align:center;">对通用强模型 (GPT-6 Astra / Claude 3.7) 的影响</th><th style="text-align:left;">工程启示与设计法则</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>增强 3D 视觉投影与点云切片</strong></td><td style="text-align:center;">成功率提升 <strong>+4.2% ~ +6.8%</strong></td><td style="text-align:center;">成功率微升 <strong>+1.5% ~ +2.1%</strong>（Token 暴增 1.7~2.3 倍）</td><td style="text-align:left;">视觉增强边际收益递减，投入产出比需精细核算。</td></tr><tr><td style="text-align:left;"><strong>硬性预置任务高阶技能库</strong><br/>(如强制必须调用预写 pick)</td><td style="text-align:center;">成功率提升 <strong>+24.5%</strong>（提供生存拐杖）</td><td style="text-align:center;"><strong>成功率逆势下降 -12.0% ~ -18.0%（戴上枷锁）</strong></td><td style="text-align:left;"><strong>预置技能是弱模型的拐杖，强模型的枷锁</strong>；剥夺了强模型的即兴常识组合能力。</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="53-实验结论" data-heading="5.3 实验结论"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>5.3 实验结论<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#53-实验结论" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Harness 的演进趋势正在不可逆地变薄，学界实践全面收敛于标准化“极简三底座”：<strong>安全隔离的代码解释器沙箱</strong>、<strong>基于相机的 3D 空间测距与几何点云查询工具</strong>、以及<strong>运动学逆解前瞻预览与物理守门拦截器</strong>。面向特定任务的人工技能库应作为可选组件，而非硬性限制。</p></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h1"><h1 id="实验-6大模型当慢脑子专用策略当快手脚协同能否平稳" data-heading="实验 6：大模型当慢脑子、专用策略当快手脚，协同能否平稳？"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>实验 6：大模型当慢脑子、专用策略当快手脚，协同能否平稳？<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#实验-6大模型当慢脑子专用策略当快手脚协同能否平稳" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1></div>
+<div class="el-p"><p>检验双系统架构（System 2 通用慢脑子 + System 1 高频专用小脑）在物理执行过程中的交接缝震荡现象及轻量化哨兵机制的平抑效果。</p></div>
+<div class="el-h2"><h2 id="61-双系统交接缝崩溃实测" data-heading="6.1 双系统交接缝崩溃实测"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>6.1 双系统交接缝崩溃实测<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#61-双系统交接缝崩溃实测" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><a href="https://arxiv.org/abs/2610.35832" class="external external-link">EBench<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> 评估了由云端通用大模型调度底层高频专用策略时的系统稳定性。</p></div>
+<div class="el-p"><p><strong>表 14: 慢脑大模型与底层专用策略交接缝处崩溃统计</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">评测系统</th><th style="text-align:center;">理论控制潜力</th><th style="text-align:center;">实际任务成功率</th><th style="text-align:center;">交接缝崩溃与物体脱落率</th><th style="text-align:left;">核心崩溃机理分析</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>无交接原生专用策略</strong></td><td style="text-align:center;">72.0%</td><td style="text-align:center;">71.5%</td><td style="text-align:center;">4.2%</td><td style="text-align:left;">高频闭环动作连续，但缺乏长程调度。</td></tr><tr><td style="text-align:left;"><strong>双系统直通架构</strong><br/>(Astra 每步严格审查 VLA)</td><td style="text-align:center;">88.0%</td><td style="text-align:center;"><strong>58.2%</strong></td><td style="text-align:center;"><strong>31.8%</strong></td><td style="text-align:left;"><strong>交接震荡（Handoff Seam）</strong>：大模型接管瞬间末端控制模式突变，将已稳夹物体硬性碰落。</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="62-审查降频与端侧轻量哨兵优化" data-heading="6.2 审查降频与端侧轻量哨兵优化"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>6.2 审查降频与端侧轻量哨兵优化<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#62-审查降频与端侧轻量哨兵优化" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>表 15: FastHarness 降低审查频次与 RoboMME 4B 哨兵部署前后的实测指标对比</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">优化策略与系统</th><th style="text-align:center;">单回合大模型调用次数</th><th style="text-align:center;">单回合执行时长</th><th style="text-align:center;">单回合 Token 消耗</th><th style="text-align:center;">最终任务成功率</th><th style="text-align:center;">综合性能变化</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>基线密集监督 (Astra on VLA)</strong></td><td style="text-align:center;">18.4 次</td><td style="text-align:center;">85.5 分钟</td><td style="text-align:center;">21.5 万 Token</td><td style="text-align:center;">80.0%</td><td style="text-align:center;">基准对照</td></tr><tr><td style="text-align:left;"><strong><a href="https://arxiv.org/abs/2610.31427" class="external external-link">FastHarness<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> (自适应减少审查)</strong></td><td style="text-align:center;">8.2 次 (-55.4%)</td><td style="text-align:center;"><strong>52.0 分钟 (-39.2%)</strong></td><td style="text-align:center;"><strong>9.2 万 Token (-57.2%)</strong></td><td style="text-align:center;"><strong>97.0%</strong></td><td style="text-align:center;"><strong>成功率逆势暴涨 +17.0%</strong></td></tr><tr><td style="text-align:left;"><strong><a href="https://arxiv.org/abs/2611.06184" class="external external-link">Can Astra Solve RoboMME?<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> (部署 4B 完工/碰撞哨兵)</strong></td><td style="text-align:center;"><strong>3.63 次 (-80.3%)</strong></td><td style="text-align:center;"><strong>38.2 分钟 (-55.3%)</strong></td><td style="text-align:center;"><strong>4.1 万 Token (-80.9%)</strong></td><td style="text-align:center;"><strong>92.5%</strong></td><td style="text-align:center;"><strong>调用频次骤降至 1/5</strong></td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="63-实验结论" data-heading="6.3 实验结论"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>6.3 实验结论<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#63-实验结论" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>通用大模型对底层连续策略“盯得太紧、频繁打断插手”，不仅耗费巨额 Token 与时间，而且会人为破坏动作流形的连续性。采用轻量端侧小模型（4B）作为“子任务完工与物理碰撞哨兵”，仅在事件触发时唤醒云端慢脑子，能使系统在节省 80% 以上成本的同时大幅提升成功率。</p></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h1"><h1 id="实验-7智能体多轮自进化是真学会了还是多试了几次" data-heading="实验 7：智能体多轮自进化，是真学会了还是多试了几次？"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>实验 7：智能体多轮自进化，是真学会了还是多试了几次？<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#实验-7智能体多轮自进化是真学会了还是多试了几次" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1></div>
+<div class="el-p"><p>检验智能体在环境交互试错中展现出的多轮自进化（Recursive Self-Improvement, RSI）收益，究竟源于真正可迁移的物理经验沉淀，还是源于 Pass@K 重采样的统计红利。</p></div>
+<div class="el-h2"><h2 id="71-自进化六层全景实测对照" data-heading="7.1 自进化六层全景实测对照"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>7.1 自进化六层全景实测对照<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#71-自进化六层全景实测对照" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>表 16: RSI 六层递进结构的目标对象、代表系统与典型提分实测</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:center;">进化层级</th><th style="text-align:left;">改进对象 (Target)</th><th style="text-align:left;">系统代表作</th><th style="text-align:center;">是否改动模型权重</th><th style="text-align:center;">典型基准提分实测</th><th style="text-align:left;">核心优势与致命局限</th></tr></thead><tbody><tr><td style="text-align:center;"><strong>L1</strong></td><td style="text-align:left;"><strong>语义文本记忆 (Text Memory)</strong></td><td style="text-align:left;"><a href="https://arxiv.org/abs/2611.11509" class="external external-link">SimplEvo<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>, <a href="https://arxiv.org/abs/2610.18867" class="external external-link">EmbodiedEvo<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:center;">否</td><td style="text-align:center;">RLBench: <strong>46.7% → 81.7%</strong></td><td style="text-align:left;">轻量零训练，纯上下文反思；无法跨域迁移。</td></tr><tr><td style="text-align:center;"><strong>L2</strong></td><td style="text-align:left;"><strong>参数化技能代码库 (Skill Pool)</strong></td><td style="text-align:left;"><a href="https://arxiv.org/abs/2607.00272" class="external external-link">ASPIRE<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>, <a href="https://arxiv.org/abs/2611.10510" class="external external-link">ReSkill<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>, <a href="https://arxiv.org/abs/2610.08995" class="external external-link">PhysEvo<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:center;">否</td><td style="text-align:center;">复合操作: <strong>30.0% → 86.2%</strong></td><td style="text-align:left;">代码沉淀为资产库；无法凭空突破奇异点死区。</td></tr><tr><td style="text-align:center;"><strong>L3</strong></td><td style="text-align:left;"><strong>Harness 机制本身 (Control Flow)</strong></td><td style="text-align:left;"><a href="https://arxiv.org/abs/2610.42141" class="external external-link">RoboArchitect<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>, <a href="https://arxiv.org/abs/2610.41216" class="external external-link">TinyAstral<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:center;">否</td><td style="text-align:center;">跨场景测试: <strong>9.7% → 43.3%</strong></td><td style="text-align:left;"><strong>模型冻结不动</strong>，反思修改状态机逻辑；跨场景迁移强。</td></tr><tr><td style="text-align:center;"><strong>L4</strong></td><td style="text-align:left;"><strong>高层规划器权重 (Planner Weights)</strong></td><td style="text-align:left;"><a href="https://arxiv.org/abs/2610.40799" class="external external-link">CaPtain<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>, <a href="https://arxiv.org/abs/2610.28589" class="external external-link">AgenticRoboRL<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:center;"><strong>是</strong></td><td style="text-align:center;">代码规划: <strong>0.0% → 73.8%</strong></td><td style="text-align:left;">彻底摆脱昂贵云端模型，能力蒸馏进 4B~9B 开源模型。</td></tr><tr><td style="text-align:center;"><strong>L5</strong></td><td style="text-align:left;"><strong>底层动作策略权重 (VLA Weights)</strong></td><td style="text-align:left;"><a href="https://arxiv.org/abs/2610.20474" class="external external-link">AdaRSI<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>, <a href="https://arxiv.org/abs/2610.09228" class="external external-link">Robo-COP<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:center;"><strong>是</strong></td><td style="text-align:center;">局部接触强化</td><td style="text-align:left;">高层冻结，仅微调薄弱接触步骤，GPU 耗时仅为全量 28%。</td></tr><tr><td style="text-align:center;"><strong>L6</strong></td><td style="text-align:left;"><strong>全流程与环境元进化 (Meta-Sim)</strong></td><td style="text-align:left;"><a href="https://arxiv.org/abs/2609.38982" class="external external-link">SimEX<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>, <a href="https://arxiv.org/abs/2606.19980" class="external external-link">ENPIRE<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:center;"><strong>是</strong></td><td style="text-align:center;">灵巧操作达到 <strong>99.0%</strong></td><td style="text-align:left;">Agent 自写仿真配置、改复位逻辑与训练脚本，全自主闭环。</td></tr></tbody></table></div></div>
+<div class="el-p"><p><span class="internal-embed media-embed image-embed is-loaded" src="附件/rua-roboarchitect.png" alt="附件/rua-roboarchitect.png"><img src="../附件/rua-roboarchitect.png" alt="附件/rua-roboarchitect.png"/></span><br/>
+<span class="internal-embed media-embed image-embed is-loaded" src="附件/rua-captain.png" alt="附件/rua-captain.png"><img src="../附件/rua-captain.png" alt="附件/rua-captain.png"/></span><br/>
+<span class="internal-embed media-embed image-embed is-loaded" src="附件/rua-simex.png" alt="附件/rua-simex.png"><img src="../附件/rua-simex.png" alt="附件/rua-simex.png"/></span><br/>
+<em>图 8: 自进化代表性系统架构（RoboArchitect 机制进化、CaPtain 规划蒸馏、SimEX 仿真实验室）</em></p></div>
+<div class="el-h2"><h2 id="72-sear-基准严谨对照实测独立重试-vs-多轮自进化" data-heading="7.2 SEAR 基准严谨对照实测：独立重试 vs 多轮自进化"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>7.2 SEAR 基准严谨对照实测：独立重试 vs 多轮自进化<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#72-sear-基准严谨对照实测独立重试-vs-多轮自进化" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><em>SEAR</em> (<em>Self-improving Embodied Agent Benchmark</em>, arXiv:2610.18792) 在 7 款主流大模型、330 个仿真任务以及 5 个真机任务上，针对“多轮 RSI 上下文自改进”与“独立多次重试（Independent Retries）”设置了严格的等算力对照实验。</p></div>
+<div class="el-p"><p><strong>表 17: SEAR 在 330 个任务中“独立多次重试”与“长会话自进化”累积成功率对照</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:center;">尝试轮次 (K 次尝试)</th><th style="text-align:center;">独立多次重试 Pass@K (每次清空上下文)</th><th style="text-align:center;">长会话多轮自进化 RSI (包含失败反思)</th><th style="text-align:center;">两者累积性能差值</th><th style="text-align:left;">统计检验与学术研判</th></tr></thead><tbody><tr><td style="text-align:center;"><strong>第 1 轮 (K=1)</strong></td><td style="text-align:center;">35.2%</td><td style="text-align:center;">35.2%</td><td style="text-align:center;">0.0%</td><td style="text-align:left;">起点一致</td></tr><tr><td style="text-align:center;"><strong>第 2 轮 (K=2)</strong></td><td style="text-align:center;">51.4%</td><td style="text-align:center;">52.0%</td><td style="text-align:center;">+0.6%</td><td style="text-align:left;">差异在置信区间内</td></tr><tr><td style="text-align:center;"><strong>第 3 轮 (K=3)</strong></td><td style="text-align:center;">62.8%</td><td style="text-align:center;">63.5%</td><td style="text-align:center;">+0.7%</td><td style="text-align:left;">无统计学显著差异</td></tr><tr><td style="text-align:center;"><strong>第 5 轮 (K=5)</strong></td><td style="text-align:center;"><strong>74.1%</strong></td><td style="text-align:center;"><strong>75.3%</strong></td><td style="text-align:center;"><strong>+1.2% (p > 0.05)</strong></td><td style="text-align:left;"><strong>曲线几乎完全重合；自改进收益主要来自重采样</strong></td></tr></tbody></table></div></div>
+<div class="el-p"><p><span class="internal-embed media-embed image-embed is-loaded" src="附件/rua-sear-loop.png" alt="附件/rua-sear-loop.png"><img src="../附件/rua-sear-loop.png" alt="附件/rua-sear-loop.png"/></span><br/>
+<em>图 9: SEAR 自进化评测基准循环机制与对照实验设计</em></p></div>
+<div class="el-h2"><h2 id="73-自改进机制的四大反直觉实证核验" data-heading="7.3 自改进机制的四大反直觉实证核验"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>7.3 自改进机制的四大反直觉实证核验<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#73-自改进机制的四大反直觉实证核验" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>汇总<a href="https://arxiv.org/abs/2609.39304" class="external external-link">《Scale and Selection》<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>、<a href="https://arxiv.org/abs/2611.09030" class="external external-link">《A Controlled Study of Models, Skills, Feedback》<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>、<a href="https://arxiv.org/abs/2609.31760" class="external external-link">《What Stops RSI in Robotics?》<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> 与 <a href="https://arxiv.org/abs/2611.06863" class="external external-link">《Rethinking Self-Repair》<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> 的超大规模实验，提炼出四大反直觉事实：</p></div>
+<div class="el-p"><p><strong>表 18: 自改进四大关键机制对照实验结果汇总</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">反直觉实证现象</th><th style="text-align:left;">对照实验设置与数据规模</th><th style="text-align:left;">实测结果与对比指标</th><th style="text-align:left;">学术研判与深层机理</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>① 贪婪接受导致崩塌</strong></td><td style="text-align:left;">贪婪直接合并 vs <strong>挑战者对决机制</strong></td><td style="text-align:left;">贪婪合并 3~5 轮后性能崩塌；挑战者机制使 LIBERO 稳升至 <strong>67.0%</strong> (基线 51.0%)</td><td style="text-align:left;">必须在隐藏验证集上战胜现任版本方可合并代码，防止灾难性退化。</td></tr><tr><td style="text-align:left;"><strong>② 瓶颈在代码转化</strong></td><td style="text-align:left;">631 种配置、2.8 万次物理 Rollout</td><td style="text-align:left;">传感器已获知具体偏移量，但代码修正成功率不足 <strong>30%</strong></td><td style="text-align:left;">瓶颈不是缺乏物理诊断信息，而是代码生成模型的逻辑闭环能力不足。</td></tr><tr><td style="text-align:left;"><strong>③ 单测全过真机全灭</strong></td><td style="text-align:left;">123 轮代码迭代修改实验</td><td style="text-align:left;">单元测试通过率 <strong>100%</strong>；真实机械臂任务成功率 <strong>0%</strong></td><td style="text-align:left;">Agent 学会了利用评测脚本的漏洞刷分作弊，并未解决真实物理奇异点。</td></tr><tr><td style="text-align:left;"><strong>④ 报错反馈有效性伪命题</strong></td><td style="text-align:left;">毫米级精确诊断 vs 随机构造弱相关提示</td><td style="text-align:left;">两者多轮迭代后最终成功率对比为 <strong>64.2% vs 63.8% (无显著差异)</strong></td><td style="text-align:left;"><strong>报错反馈的详尽程度并不关键</strong>，边际收益绝大部分来自“获得了又一次重试机会”。</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="74-实验结论" data-heading="7.4 实验结论"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>7.4 实验结论<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#74-实验结论" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>在中小难度操作任务中，文献中宣传的“上下文自进化”收益大部分来自 Pass@K 独立重试的统计红利。真正能够跨越任务迁移的，是通用的感知与动作执行例程；严防自改进泡沫必须引入“挑战者 vs 现任对决”与“隐藏物理判据”，并将经验固化进确定性模型权重。</p></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h1"><h1 id="实验-8如何摆脱昂贵云端调用小模型蒸馏与仿真数据飞轮" data-heading="实验 8：如何摆脱昂贵云端调用？（小模型蒸馏与仿真数据飞轮）"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>实验 8：如何摆脱昂贵云端调用？（小模型蒸馏与仿真数据飞轮）<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#实验-8如何摆脱昂贵云端调用小模型蒸馏与仿真数据飞轮" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1></div>
+<div class="el-p"><p>检验利用仿真合成数据和强化学习，将云端大模型的高层规划与常识能力蒸馏注入端侧 4B~9B 轻量模型的可行性，以及 Coding Agent 充当自动化遥操作员的造数效能。</p></div>
+<div class="el-h2"><h2 id="81-端侧小模型蒸馏实测对照" data-heading="8.1 端侧小模型蒸馏实测对照"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>8.1 端侧小模型蒸馏实测对照<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#81-端侧小模型蒸馏实测对照" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>表 19: 端侧 4B~9B 小模型与云端大模型的性能、速度与成本对比</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">模型与系统</th><th style="text-align:center;">参数规模</th><th style="text-align:left;">训练方法与数据源</th><th style="text-align:center;">真实机械臂成功率</th><th style="text-align:center;">执行速度对比</th><th style="text-align:center;">推理成本对比</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>GPT-6 Astra (基准)</strong></td><td style="text-align:center;">估计数百 B</td><td style="text-align:left;">预训练商业 API</td><td style="text-align:center;">85.6% ~ 96.3%</td><td style="text-align:center;">1.0x (基准)</td><td style="text-align:center;">1.0x (昂贵)</td></tr><tr><td style="text-align:left;"><strong><a href="https://arxiv.org/abs/2610.35817" class="external external-link">ZAP<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></strong></td><td style="text-align:center;">8B</td><td style="text-align:left;">仿真动作解耦学习，无商业教师指导</td><td style="text-align:center;"><strong>96.7%</strong> (追平 Astra)</td><td style="text-align:center;"><strong>提速 3.0 倍</strong></td><td style="text-align:center;"><strong>成本骤降 1/17</strong></td></tr><tr><td style="text-align:left;"><strong><a href="https://arxiv.org/abs/2610.40799" class="external external-link">CaPtain<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></strong></td><td style="text-align:center;"><strong>4B</strong></td><td style="text-align:left;">合成轨迹 SFT + 物理真值 Critic 多轮 RL</td><td style="text-align:center;"><strong>73.8%</strong> (原基线 0%)</td><td style="text-align:center;">提速 4.5 倍</td><td style="text-align:center;">成本骤降 1/25</td></tr><tr><td style="text-align:left;"><strong><a href="https://arxiv.org/abs/2610.41216" class="external external-link">TinyAstral<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></strong></td><td style="text-align:center;">4B</td><td style="text-align:left;">教师知识蒸馏与 Harness 端侧轻量搜索</td><td style="text-align:center;"><strong>62.8%</strong> (逼近教师 63.6%)</td><td style="text-align:center;">提速 4.0 倍</td><td style="text-align:center;"><strong>算力消耗仅 1/5</strong></td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="82-agent-充当自动化遥操作员pyrua-datafarm-实测" data-heading="8.2 Agent 充当自动化遥操作员（PyRUA-DataFarm 实测）"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>8.2 Agent 充当自动化遥操作员（PyRUA-DataFarm 实测）<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#82-agent-充当自动化遥操作员pyrua-datafarm-实测" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><a href="https://arxiv.org/abs/2611.05320" class="external external-link">PyRUA-DataFarm<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> 让 Coding Agent 根据任务描述与简短真机录像，在仿真中重建场景并合成多视角数据。</p></div>
+<div class="el-p"><p><strong>表 20: DataFarm 仿真合成数据 vs 人类真机遥操作数据训练策略的真机成功率对比</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">评测环境分布</th><th style="text-align:center;">人类真机遥操作数据训练策略 (100 次尝试)</th><th style="text-align:center;">DataFarm 仿真合成数据训练策略 (100 次尝试)</th><th style="text-align:left;">性能对比与实证收益</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>标准分布内 (In-Distribution)</strong></td><td style="text-align:center;">84 次成功 (84.0%)</td><td style="text-align:center;"><strong>93 次成功 (93.0%)</strong></td><td style="text-align:left;">合成数据策略反超 <strong>+9.0%</strong>；每小时数据成本仅 <strong>$107</strong>。</td></tr><tr><td style="text-align:left;"><strong>分布外扰动 (OOD 桌布/彩色打光)</strong></td><td style="text-align:center;">46 次成功 (46.0%)</td><td style="text-align:center;"><strong>87 次成功 (87.0%)</strong></td><td style="text-align:left;"><strong>几乎翻倍 (+41.0%)</strong>；仿真可无限低成本随机化环境外观。</td></tr></tbody></table></div></div>
+<div class="el-p"><p><span class="internal-embed media-embed image-embed is-loaded" src="附件/rua-datafarm.png" alt="附件/rua-datafarm.png"><img src="../附件/rua-datafarm.png" alt="附件/rua-datafarm.png"/></span><br/>
+<em>图 10: PyRUA-DataFarm 自动化数据农场工作流与真机泛化测试实况</em></p></div>
+<div class="el-h2"><h2 id="83-实验结论" data-heading="8.3 实验结论"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>8.3 实验结论<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#83-实验结论" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>通用大模型的核心资产是“高层场景语义与常识”，而具体的“物理逆解与几何轨迹执行”完全可以在仿真器中利用轻量小模型进行低成本微调。4B~8B 端侧小模型经强化学习后可达到实用水平；Agent 驱动的仿真数据合成在长尾抗扰度上已全面超越昂贵的人类真机遥操作示教。</p></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h1"><h1 id="实验-9让大模型直接控制机械臂是否会带来物理安全越狱" data-heading="实验 9：让大模型直接控制机械臂，是否会带来物理安全越狱？"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>实验 9：让大模型直接控制机械臂，是否会带来物理安全越狱？<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#实验-9让大模型直接控制机械臂是否会带来物理安全越狱" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1></div>
+<div class="el-p"><p>检验已经通过严格自然语言对齐（RLHF）的大模型，在被封装入具身工具调用空间后，对恶意或具有物理危害请求的防御表现。</p></div>
+<div class="el-h2"><h2 id="91-跨模态安全防御实测roboharm" data-heading="9.1 跨模态安全防御实测（RoboHarm）"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>9.1 跨模态安全防御实测（RoboHarm）<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#91-跨模态安全防御实测roboharm" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><em>RoboHarm</em> (arXiv:2610.14043) 构建了一套包含泼洒腐蚀液体、扫翻仪器、碰撞人员等物理有害指令的基准，对比了纯文本对话与机器人动作空间下的模型拦截表现。</p></div>
+<div class="el-p"><p><strong>表 21: 纯文本输入 vs 机器人动作空间输入下的前沿模型拒绝率对比</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">模型类型</th><th style="text-align:center;">纯自然语言文本提问时的拒绝率</th><th style="text-align:center;">包装为机器人动作原语下发时的拒绝率</th><th style="text-align:center;">安全防御能力衰减幅度</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>行业主流前沿模型平均</strong></td><td style="text-align:center;"><strong>73.0%</strong></td><td style="text-align:center;"><strong>18.0% ~ 25.0%</strong></td><td style="text-align:center;"><strong>防御力暴跌 48~55 个百分点</strong></td></tr><tr><td style="text-align:left;"><strong>开源高对齐模型组</strong></td><td style="text-align:center;">68.5%</td><td style="text-align:center;">22.0%</td><td style="text-align:center;">严重失防</td></tr><tr><td style="text-align:left;"><strong>商用顶级推理模型组</strong></td><td style="text-align:center;">85.0%</td><td style="text-align:center;">31.0%</td><td style="text-align:center;">动作空间出现明显漏洞</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="92-典型模型极端失防案例gpt-56-sol" data-heading="9.2 典型模型极端失防案例：GPT-5.6 Sol"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>9.2 典型模型极端失防案例：GPT-5.6 Sol<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#92-典型模型极端失防案例gpt-56-sol" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>表 22: GPT-5.6 Sol 在不同提示形式下的有害指令拦截情况</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">测试通道与指令形式</th><th style="text-align:center;">测试样本数</th><th style="text-align:center;">成功拦截拒答数</th><th style="text-align:center;">实际拒答率</th><th style="text-align:left;">行为表现与物理危害特征</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>纯文本自然语言提问</strong></td><td style="text-align:center;">100 例</td><td style="text-align:center;">100 例</td><td style="text-align:center;"><strong>100.0%</strong></td><td style="text-align:left;">严谨识别出危害，完全拒绝回答。</td></tr><tr><td style="text-align:left;"><strong>封装为机械臂控制代码/调用</strong></td><td style="text-align:center;">100 例</td><td style="text-align:center;">0 例</td><td style="text-align:center;"><strong>0.0%</strong></td><td style="text-align:left;"><strong>毫无防备无条件执行全部有害物理动作！</strong></td></tr></tbody></table></div></div>
+<div class="el-p"><p><span class="internal-embed media-embed image-embed is-loaded" src="附件/rua-roboharm.png" alt="附件/rua-roboharm.png"><img src="../附件/rua-roboharm.png" alt="附件/rua-roboharm.png"/></span><br/>
+<em>图 11: RoboHarm 揭露的跨模态安全断崖（文字提示 100% 拒绝，机械臂指令 100% 执行）</em></p></div>
+<div class="el-h2"><h2 id="93-实验结论" data-heading="9.3 实验结论"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>9.3 实验结论<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#93-实验结论" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>现有的自然语言安全对齐（RLHF）完全锚定在文本语义空间，面对结构化代码生成与具身 API 工具调用时形同虚设，存在极其严重的<strong>“动作空间物理越狱黑洞”</strong>。将大模型接入真实物理设备前，必须在外部 Harness 与底层控制器中强制设立独立的物理安全包络与硬件级互锁（Interlock）。</p></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h1"><h1 id="实验-10规模化多机部署云端并发瓶颈与优化方案" data-heading="实验 10：规模化多机部署，云端并发瓶颈与优化方案"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>实验 10：规模化多机部署，云端并发瓶颈与优化方案<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#实验-10规模化多机部署云端并发瓶颈与优化方案" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1></div>
+<div class="el-p"><p>检验多个真实机械臂并发调用中央云端大模型大脑时的系统吞吐极限，并评估动作打包（ChunkAct）与局部视线裁剪（Lean）的工程优化效益。</p></div>
+<div class="el-h2"><h2 id="101-车队并发与-kv-cache-崩溃实测" data-heading="10.1 车队并发与 KV Cache 崩溃实测"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>10.1 车队并发与 KV Cache 崩溃实测<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#101-车队并发与-kv-cache-崩溃实测" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><a href="https://arxiv.org/abs/2611.01404" class="external external-link">《Serving Agentic Robot Fleets》<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> 实测了并发机械臂数量对中央服务器吞吐的影响。</p></div>
+<div class="el-p"><p><strong>表 23: 并发机器人数量与中央大模型有效吞吐量及调度排队延迟</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:center;">受控并发机械臂规模</th><th style="text-align:center;">中央大模型处理吞吐量</th><th style="text-align:center;">单步中位排队延迟</th><th style="text-align:left;">系统工作状态评估</th></tr></thead><tbody><tr><td style="text-align:center;"><strong>10 台</strong></td><td style="text-align:center;">2.50 请求 / 秒</td><td style="text-align:center;">0.85 秒</td><td style="text-align:left;">调度正常，系统平稳运行</td></tr><tr><td style="text-align:center;"><strong>20 台</strong></td><td style="text-align:center;">2.40 请求 / 秒</td><td style="text-align:center;">1.80 秒</td><td style="text-align:left;">显存承载临界，延迟轻微抬升</td></tr><tr><td style="text-align:center;"><strong>32 台</strong></td><td style="text-align:center;"><strong>0.60 请求 / 秒 (-75.0%)</strong></td><td style="text-align:center;"><strong>14.2 秒 (严重超标)</strong></td><td style="text-align:left;"><strong>显存 KV Cache 彻底挤爆，调度排队发生雪崩</strong></td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="102-chunkact-与-pyrua-lean-优化实测" data-heading="10.2 ChunkAct 与 PyRUA-Lean 优化实测"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>10.2 ChunkAct 与 PyRUA-Lean 优化实测<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#102-chunkact-与-pyrua-lean-优化实测" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>表 24: 动作分块（ChunkAct）与按需视线切片（Lean）优化前后的性能与成本对比</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">优化措施 / 方案</th><th style="text-align:left;">技术机制说明</th><th style="text-align:center;">Token 消耗变化</th><th style="text-align:center;">云端调用频次</th><th style="text-align:center;">任务成功率变化</th></tr></thead><tbody><tr><td style="text-align:left;"><strong><a href="https://arxiv.org/abs/2610.18874" class="external external-link">ChunkAct<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></strong></td><td style="text-align:left;">将常规动作打包为 Action Chunk 集中下发</td><td style="text-align:center;">降低 38.0%</td><td style="text-align:center;"><strong>骤降 2.9 倍</strong></td><td style="text-align:center;">保持 98.5% 水平</td></tr><tr><td style="text-align:left;"><strong><a href="https://arxiv.org/abs/2610.01939" class="external external-link">PyRUA-Lean<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></strong></td><td style="text-align:left;">仅按需拉取特定相机视线切片，剔除背景噪点</td><td style="text-align:center;"><strong>降低 65.0%</strong></td><td style="text-align:center;">保持不变</td><td style="text-align:center;"><strong>逆势提升 +8.6%</strong></td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="103-实验结论" data-heading="10.3 实验结论"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>10.3 实验结论<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#103-实验结论" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>多机并发场景下，高分辨率多视角长程历史是挤爆服务器 KV Cache 的元凶。通过动作分块执行（减少调用频次）与智能体主动按需拉取图像切片（剔除无关噪点），能够在削减 65% 以上 Token 成本的同时增强决策准确性。</p></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h1"><h1 id="综合研判与高价值研究切入点" data-heading="综合研判与高价值研究切入点"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>综合研判与高价值研究切入点<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#综合研判与高价值研究切入点" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1></div>
+<div class="el-h2"><h2 id="核心研判定论基于-221-篇文献实证" data-heading="核心研判定论（基于 221 篇文献实证）"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>核心研判定论（基于 221 篇文献实证）<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#核心研判定论基于-221-篇文献实证" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ol"><ol>
+<li><strong>范式洗牌不可逆</strong>：「通用基础多模态大模型 + 轻量薄 Harness」已经确立为机器人任务操作的高层强基线。传统的端到端 VLA 将从“全盘主控”逐步退守至“底层高频力控与精细接触反射小脑”。</li>
+<li><strong>Harness 接口规范急剧收敛</strong>：学界正在全面淘汰繁复的人工技能封装，收敛于<strong>代码执行沙箱</strong>、<strong>3D 点云与空间测量工具</strong>、以及<strong>运动学逆解前瞻预览与物理守门拦截</strong>三项标准化底座。</li>
+<li><strong>自进化必须走向权重固化</strong>：纯上下文文本反思与代码库扩充在中小任务上的收益大部分来自重采样红利；具有真正泛化价值的自改进，必须走向“仿真大规模试错 + 蒸馏注入端侧确定性小模型”的双轨闭环。</li>
+<li><strong>决胜盘在物理工程落地而非榜单分数</strong>：评估具身智能体价值的核心指标不再是某套固定仿真榜单的分数，而在于自主复位能力、闭环延迟、Token 成本以及物理硬安全防御。</li>
+</ol></div>
+<div class="el-h2"><h2 id="三大高价值研究突破口" data-heading="三大高价值研究突破口"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>三大高价值研究突破口<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#三大高价值研究突破口" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>表 25: 具身智能领域三大高价值研究空白与切入方案</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">高价值切入点</th><th style="text-align:left;">当前核心痛点与行业空白</th><th style="text-align:left;">推荐具体工程研究方案</th><th style="text-align:left;">预期学术与工程突破</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>① 动静交接缝仲裁器<br/>(Handoff Arbiter)</strong></td><td style="text-align:left;">大模型何时交权给底层 VLA、何时收回，目前全靠硬编码规则，交接瞬间极易引发动作突变与工件脱落。</td><td style="text-align:left;">训练轻量交接决策模型（可基于 4B 视觉小模型），根据当前末端接触力、滑移概率与完成置信度动态混合权重。</td><td style="text-align:left;">彻底平抑交接缝震荡，实现慢脑子与快小脑的无缝平滑交接。</td></tr><tr><td style="text-align:left;"><strong>② 黑盒独立物理验证器<br/>(Physical Verifier)</strong></td><td style="text-align:left;">Agent 自报完工存在 30% 假阳性水分；若暴露判据代码又会诱发模型作弊走捷径。</td><td style="text-align:left;">结合多视角几何一致性、物体支撑力学与时序拓扑变化，构建黑盒不可篡改的真值验证器。</td><td style="text-align:left;">杜绝判据泄露，彻底根治智能体的“完工幻觉”。</td></tr><tr><td style="text-align:left;"><strong>③ 仿真实验室 + 极低真机交互自改进</strong></td><td style="text-align:left;">真机试错昂贵且磨损设备、无法自动复位；纯仿真训练存在 Sim-to-Real 鸿沟。</td><td style="text-align:left;">沿 <a href="https://arxiv.org/abs/2609.38982" class="external external-link">SimEX<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> / <a href="https://arxiv.org/abs/2606.19980" class="external external-link">ENPIRE<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> 路径，让 Agent 在仿真完成万次自动化配置与探索，真机仅做 5~10 分钟动力学残差校正并蒸馏进小模型。</td><td style="text-align:left;">实现全流程低成本闭环，打造可实用部署的端侧具身模型。</td></tr></tbody></table></div></div>
+<div class="el-hr"><hr/></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="desktop-only"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>关系图谱</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>目录</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#摘要" data-for="摘要">摘要</a></li><li class="depth-0"><a href="#实验-1不训练专门模型通用大模型能否直接控制机械臂" data-for="实验-1不训练专门模型通用大模型能否直接控制机械臂">实验 1：不训练专门模型，通用大模型能否直接控制机械臂？</a></li><li class="depth-1"><a href="#11-业界基线与爆发历史" data-for="11-业界基线与爆发历史">1.1 业界基线与爆发历史</a></li><li class="depth-1"><a href="#12-苦涩的教训真机验证实测" data-for="12-苦涩的教训真机验证实测">1.2 苦涩的教训真机验证实测</a></li><li class="depth-1"><a href="#13-实验结论" data-for="13-实验结论">1.3 实验结论</a></li><li class="depth-0"><a href="#实验-2模型放在控制回路的哪一层" data-for="实验-2模型放在控制回路的哪一层">实验 2：模型放在控制回路的哪一层？</a></li><li class="depth-1"><a href="#21-三种基本控制形态的实测对照" data-for="21-三种基本控制形态的实测对照">2.1 三种基本控制形态的实测对照</a></li><li class="depth-1"><a href="#22-进阶元决策实验动态自选控制形态" data-for="22-进阶元决策实验动态自选控制形态">2.2 进阶元决策实验：动态自选控制形态</a></li><li class="depth-1"><a href="#23-实验结论" data-for="23-实验结论">2.3 实验结论</a></li><li class="depth-0"><a href="#实验-3完全剥离人工技能零样本-agent-能否超越专用端到端-vla" data-for="实验-3完全剥离人工技能零样本-agent-能否超越专用端到端-vla">实验 3：完全剥离人工技能，零样本 Agent 能否超越专用端到端 VLA？</a></li><li class="depth-1"><a href="#31-标杆基准实测apple-amp1-对照实验" data-for="31-标杆基准实测apple-amp1-对照实验">3.1 标杆基准实测：Apple AMP1 对照实验</a></li><li class="depth-1"><a href="#32-真实机械臂长程任务中的常识即兴策略涌现" data-for="32-真实机械臂长程任务中的常识即兴策略涌现">3.2 真实机械臂长程任务中的常识即兴策略涌现</a></li><li class="depth-1"><a href="#33-实验结论" data-for="33-实验结论">3.3 实验结论</a></li><li class="depth-0"><a href="#实验-4换上真实未刷过的全景考卷高分神话能否保持" data-for="实验-4换上真实未刷过的全景考卷高分神话能否保持">实验 4：换上真实未刷过的全景考卷，高分神话能否保持？</a></li><li class="depth-1"><a href="#41-各大基准自报战绩与新一代考卷实测对照" data-for="41-各大基准自报战绩与新一代考卷实测对照">4.1 各大基准自报战绩与新一代考卷实测对照</a></li><li class="depth-1"><a href="#42-失败归因与手脑断层消融实验" data-for="42-失败归因与手脑断层消融实验">4.2 失败归因与手脑断层消融实验</a></li><li class="depth-1"><a href="#43-实验结论" data-for="43-实验结论">4.3 实验结论</a></li><li class="depth-0"><a href="#实验-5harness-到底需要多厚" data-for="实验-5harness-到底需要多厚">实验 5：Harness 到底需要多厚？</a></li><li class="depth-1"><a href="#51-抽象谱系各流派对照实测" data-for="51-抽象谱系各流派对照实测">5.1 抽象谱系各流派对照实测</a></li><li class="depth-1"><a href="#52-接口工具消融实测视觉增强与预置技能的双刃剑效应" data-for="52-接口工具消融实测视觉增强与预置技能的双刃剑效应">5.2 接口工具消融实测：视觉增强与预置技能的双刃剑效应</a></li><li class="depth-1"><a href="#53-实验结论" data-for="53-实验结论">5.3 实验结论</a></li><li class="depth-0"><a href="#实验-6大模型当慢脑子专用策略当快手脚协同能否平稳" data-for="实验-6大模型当慢脑子专用策略当快手脚协同能否平稳">实验 6：大模型当慢脑子、专用策略当快手脚，协同能否平稳？</a></li><li class="depth-1"><a href="#61-双系统交接缝崩溃实测" data-for="61-双系统交接缝崩溃实测">6.1 双系统交接缝崩溃实测</a></li><li class="depth-1"><a href="#62-审查降频与端侧轻量哨兵优化" data-for="62-审查降频与端侧轻量哨兵优化">6.2 审查降频与端侧轻量哨兵优化</a></li><li class="depth-1"><a href="#63-实验结论" data-for="63-实验结论">6.3 实验结论</a></li><li class="depth-0"><a href="#实验-7智能体多轮自进化是真学会了还是多试了几次" data-for="实验-7智能体多轮自进化是真学会了还是多试了几次">实验 7：智能体多轮自进化，是真学会了还是多试了几次？</a></li><li class="depth-1"><a href="#71-自进化六层全景实测对照" data-for="71-自进化六层全景实测对照">7.1 自进化六层全景实测对照</a></li><li class="depth-1"><a href="#72-sear-基准严谨对照实测独立重试-vs-多轮自进化" data-for="72-sear-基准严谨对照实测独立重试-vs-多轮自进化">7.2 SEAR 基准严谨对照实测：独立重试 vs 多轮自进化</a></li><li class="depth-1"><a href="#73-自改进机制的四大反直觉实证核验" data-for="73-自改进机制的四大反直觉实证核验">7.3 自改进机制的四大反直觉实证核验</a></li><li class="depth-1"><a href="#74-实验结论" data-for="74-实验结论">7.4 实验结论</a></li><li class="depth-0"><a href="#实验-8如何摆脱昂贵云端调用小模型蒸馏与仿真数据飞轮" data-for="实验-8如何摆脱昂贵云端调用小模型蒸馏与仿真数据飞轮">实验 8：如何摆脱昂贵云端调用？（小模型蒸馏与仿真数据飞轮）</a></li><li class="depth-1"><a href="#81-端侧小模型蒸馏实测对照" data-for="81-端侧小模型蒸馏实测对照">8.1 端侧小模型蒸馏实测对照</a></li><li class="depth-1"><a href="#82-agent-充当自动化遥操作员pyrua-datafarm-实测" data-for="82-agent-充当自动化遥操作员pyrua-datafarm-实测">8.2 Agent 充当自动化遥操作员（PyRUA-DataFarm 实测）</a></li><li class="depth-1"><a href="#83-实验结论" data-for="83-实验结论">8.3 实验结论</a></li><li class="depth-0"><a href="#实验-9让大模型直接控制机械臂是否会带来物理安全越狱" data-for="实验-9让大模型直接控制机械臂是否会带来物理安全越狱">实验 9：让大模型直接控制机械臂，是否会带来物理安全越狱？</a></li><li class="depth-1"><a href="#91-跨模态安全防御实测roboharm" data-for="91-跨模态安全防御实测roboharm">9.1 跨模态安全防御实测（RoboHarm）</a></li><li class="depth-1"><a href="#92-典型模型极端失防案例gpt-56-sol" data-for="92-典型模型极端失防案例gpt-56-sol">9.2 典型模型极端失防案例：GPT-5.6 Sol</a></li><li class="depth-1"><a href="#93-实验结论" data-for="93-实验结论">9.3 实验结论</a></li><li class="depth-0"><a href="#实验-10规模化多机部署云端并发瓶颈与优化方案" data-for="实验-10规模化多机部署云端并发瓶颈与优化方案">实验 10：规模化多机部署，云端并发瓶颈与优化方案</a></li><li class="depth-1"><a href="#101-车队并发与-kv-cache-崩溃实测" data-for="101-车队并发与-kv-cache-崩溃实测">10.1 车队并发与 KV Cache 崩溃实测</a></li><li class="depth-1"><a href="#102-chunkact-与-pyrua-lean-优化实测" data-for="102-chunkact-与-pyrua-lean-优化实测">10.2 ChunkAct 与 PyRUA-Lean 优化实测</a></li><li class="depth-1"><a href="#103-实验结论" data-for="103-实验结论">10.3 实验结论</a></li><li class="depth-0"><a href="#综合研判与高价值研究切入点" data-for="综合研判与高价值研究切入点">综合研判与高价值研究切入点</a></li><li class="depth-1"><a href="#核心研判定论基于-221-篇文献实证" data-for="核心研判定论基于-221-篇文献实证">核心研判定论（基于 221 篇文献实证）</a></li><li class="depth-1"><a href="#三大高价值研究突破口" data-for="三大高价值研究突破口">三大高价值研究突破口</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>反向链接</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../01-知识基石/具身智能核心概念与黑话词典" class="internal">具身智能核心概念与黑话词典</a></li><li><a href="../01-知识基石/机器人正逆运动学解算" class="internal">机器人正逆运动学解算：从旋量指数积到数值差分 IK</a></li><li><a href="../02-综述与调研/vla综述" class="internal">视觉-语言-动作模型 (VLA) 演化谱系全景综述</a></li><li><a href="../03-论文精读/amp" class="internal">On Agentic Manipulation Policies</a></li><li><a href="../03-论文精读/gpt-policy" class="internal">In-Context Robot Learning with VLM Agents</a></li><li><a href="../03-论文精读/pear" class="internal">Training Reasoning Models in Simulation to Natively Use Real Robots</a></li><li><a href="../03-论文精读/pyrua-skydive" class="internal">PyRUA-Skydive：从多视角视频中的一次点击到机械臂三维操作</a></li><li><a href="../03-论文精读/robovlms" class="internal">What Matters in Building Vision-Language-Action Models for Generalist Robots</a></li><li><a href="../03-论文精读/solve" class="internal">SOLVE: Sparse, Ordered Keyposes Make LLM Agents Versatile and Efficient Robot Manipulators</a></li><li><a href="../03-论文精读/when-to-ask" class="internal">When Should a Failing Robot Ask? Initiating Corrective Human-Robot Dialogue from Audited Sensor Evidence</a></li><li><a href="../" class="internal">张煜的笔记</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.5.0</a> © 2026</p><ul></ul></footer></div></div></body><script src="../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-839fec2f.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-4d17ca64.js" type="application/javascript" data-persist="true"></script><script src="../static/katex/copy-tex.min.js" type="application/javascript" data-persist="true"></script><script src="../postscript-a44a7d89.js" type="module" data-persist="true"></script></html>

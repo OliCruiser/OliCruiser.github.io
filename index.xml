@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0">
+    <channel>
+      <title>张煜的笔记</title>
+      <link>https://olicruiser.github.io</link>
+      <description>最近的10条笔记 on 张煜的笔记</description>
+      <generator>Quartz -- quartz.jzhao.xyz</generator>
+      <item>
+    <title>张煜的笔记</title>
+    <link>https://olicruiser.github.io/</link>
+    <guid>https://olicruiser.github.io/</guid>
+    <description><![CDATA[  具身智能研究笔记 · 知识基石 / 综述调研 / 论文精读 手机阅读 顶部工具栏：放大镜 = 全文搜索，☀/🌙 = 深浅色，书本 = 阅读模式。 图表点一下全屏查看，双指缩放、单指拖动；表格和代码块可以左右滑动。 00 导航 具身智能论文精读与研讨工作流规范 01 知识基石 3Blue1Brown：压缩即智能（交叉熵与信息论直觉） 机器人正逆运动学解算：从旋量指数积到数值差分 IK 具身智能核心概念与黑话词典 02 综述与调研 世界模型与世界动作模型 (WM → JEPA → WAM) 体系综述 视觉-语言-动作模型 (VLA) 演化谱系全景综述 Robot-use Agent 前沿技术调... ]]></description>
+    <pubDate>Fri, 18 Dec 2026 18:01:05 GMT</pubDate>
+  </item><item>
+    <title>Ora: Real-Time, Long-Context Robot Intelligence</title>
+    <link>https://olicruiser.github.io/03-%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB/ora</link>
+    <guid>https://olicruiser.github.io/03-%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB/ora</guid>
+    <description><![CDATA[ 项目基础信息 标题 Ora: Real-Time, Long-Context Robot Intelligence 作者与机构 Haoru Xue、Tonghe Zhang、Douglas Chen、Wenli Xiao 等，UC Berkeley、CMU、Amazon FAR。 来源 项目页 ｜ 官方源码 a5a61e6 ｜ 模型卡 ｜ 真机轨迹 版本边界 截至 2026-12-18，技术报告、训练代码与完整强化学习流程待发布。推理与评测代码、策略与 DFlash2 权重已发布，未见完整训练集。封面取自官网首幅架构动画。 基座与硬件 Qwen3.5-9B，YAM 双臂。策略约 6 Hz 更新... ]]></description>
+    <pubDate>Thu, 17 Dec 2026 16:00:00 GMT</pubDate>
+  </item><item>
+    <title>PyRUA-Skydive：从多视角视频中的一次点击到机械臂三维操作</title>
+    <link>https://olicruiser.github.io/03-%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB/pyrua-skydive</link>
+    <guid>https://olicruiser.github.io/03-%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB/pyrua-skydive</guid>
+    <description><![CDATA[ 源码基础信息 精读对象：PyRUA-Lean · Skydive 分支 ｜ 运行手册 ｜ 代码版本 80838c8 核心目录：src/pyrualean/skydive/，从 runtime.py 的 SkydiveRuntime.dispatch() 读起。 基座与环境：OpenAI Skydive + PyRUA-Coder 的 RobotBase，以 LIBERO、RoboDojo、RoboCasa365 等仿真环境为例。 关联笔记：Robot-use Agent综述 ｜ SOLVE ｜ AMP ｜ RUA policy改进方案 摘要与总流程 核心结论 点画面里的杯沿，机械臂会动吗？点击... ]]></description>
+    <pubDate>Tue, 15 Dec 2026 16:00:00 GMT</pubDate>
+  </item><item>
+    <title>SOLVE: Sparse, Ordered Keyposes Make LLM Agents Versatile and Efficient Robot Manipulators</title>
+    <link>https://olicruiser.github.io/03-%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB/solve</link>
+    <guid>https://olicruiser.github.io/03-%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB/solve</guid>
+    <description><![CDATA[ 论文基础信息 标题：SOLVE: Sparse, Ordered Keyposes Make LLM Agents Versatile and Efficient Robot Manipulators 作者与机构：Xiang Li*、Hongyu Zhou*（同等贡献）、Ya-Li Li、Tao Li、Rui Zhang、Junjie Lai、Weihua Zhang‡、Shengjin Wang‡（清华大学电子工程系、NVIDIA） 发表与链接：arXiv:2611.34750 ｜ PDF ｜ 项目主页 ｜ 官方代码：暂未开源（截至 2026-11-30） ｜ [本地精读材料](&lt;本地... ]]></description>
+    <pubDate>Tue, 24 Nov 2026 16:00:00 GMT</pubDate>
+  </item><item>
+    <title>具身智能核心概念与黑话词典</title>
+    <link>https://olicruiser.github.io/01-%E7%9F%A5%E8%AF%86%E5%9F%BA%E7%9F%B3/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E9%BB%91%E8%AF%9D%E8%AF%8D%E5%85%B8</link>
+    <guid>https://olicruiser.github.io/01-%E7%9F%A5%E8%AF%86%E5%9F%BA%E7%9F%B3/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E9%BB%91%E8%AF%9D%E8%AF%8D%E5%85%B8</guid>
+    <description><![CDATA[ 知识库说明 这是你的专属具身智能概念“外脑”知识库。原生适配 Obsidian 双向链接与知识图谱。 每次你在论文阅读、代码研讨或交流中遇到不懂的概念，随时向我提问，我会用大白话、物理直觉与工程应用，为你实时追加整理到本词典中！ 目录速览 一、模型架构与骨干网络 (Architectures &amp; Backbones) 1. ]]></description>
+    <pubDate>Fri, 20 Nov 2026 04:00:00 GMT</pubDate>
+  </item><item>
+    <title>视觉-语言-动作模型 (VLA) 演化谱系全景综述</title>
+    <link>https://olicruiser.github.io/02-%E7%BB%BC%E8%BF%B0%E4%B8%8E%E8%B0%83%E7%A0%94/vla%E7%BB%BC%E8%BF%B0</link>
+    <guid>https://olicruiser.github.io/02-%E7%BB%BC%E8%BF%B0%E4%B8%8E%E8%B0%83%E7%A0%94/vla%E7%BB%BC%E8%BF%B0</guid>
+    <description><![CDATA[ 综述导航与关联谱系 覆盖规模：124 项综述基准方法 + 课题持续增补（当前共 125 项，含接触力控与人在回路标杆） 库内关联单篇：OpenVLA ｜ RoboVLMs ｜ MetaWAM ｜ LaST0.5 延伸阅读 Ora 将文字推理与离散动作交错生成，适合对照动作分块和长历史保留策略。该项目暂未计入主表。 横向姊妹综述：世界模型 ｜ Robot-use Agent综述 ｜ Policy触发Agent与异常上报前沿调研 ｜ RUA policy改进方案 ｜ 实验硬件与个人科研基线 ｜ 具身智能核心概念与黑话词典 VLA演化图｜先看主干，再看为什么分叉 读图顺序：基座 → 遇到的瓶颈 → ... ]]></description>
+    <pubDate>Fri, 20 Nov 2026 02:55:00 GMT</pubDate>
+  </item><item>
+    <title>When Should a Failing Robot Ask? Initiating Corrective Human-Robot Dialogue from Audited Sensor Evidence</title>
+    <link>https://olicruiser.github.io/03-%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB/when-to-ask</link>
+    <guid>https://olicruiser.github.io/03-%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB/when-to-ask</guid>
+    <description><![CDATA[ 论文基础信息 论文标题：When Should a Failing Robot Ask? Initiating Corrective Human-Robot Dialogue from Audited Sensor Evidence（失败的机器人何时应该发问？基于经审计传感器证据发起纠偏人机对话） 发表会议：IROS 2026 Workshop on Human-Robot Dialogue（2026年9月18日挂 arXiv:2609.21942） 作者团队：Eshika Pathak（UIUC / Centific 实习期间完成）、Leela Krishna（Centific） 官方资源：... ]]></description>
+    <pubDate>Tue, 17 Nov 2026 21:00:00 GMT</pubDate>
+  </item><item>
+    <title>具身智能论文精读与研讨工作流规范</title>
+    <link>https://olicruiser.github.io/00-%E5%AF%BC%E8%88%AA/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB%E4%B8%8E%E7%A0%94%E8%AE%A8%E8%A7%84%E8%8C%83</link>
+    <guid>https://olicruiser.github.io/00-%E5%AF%BC%E8%88%AA/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB%E4%B8%8E%E7%A0%94%E8%AE%A8%E8%A7%84%E8%8C%83</guid>
+    <description><![CDATA[ 核心定位 本文档定义了我们在具身智能前沿论文研讨、概念拆解及个人知识库沉淀的标准工作流（Workflow）与论文讲解风格准则（Explanation Philosophy）。 本规范同时作为后续所有新论文研讨的执行基准。 实验硬件配置与个人阶段校准请同步参阅：实验硬件与个人科研基线。 一、工作流全生命周期 (The 4-Step Workflow) flowchart TD S1[&quot;第一步: 论文输入与全景解析 (Ingestion)&lt;br&gt;• 锁定基座大模型、作者机构、代码权重&lt;br&gt;• 拒绝浅层翻译，直击科研立项初衷&quot;] --&gt; S2[&q... ]]></description>
+    <pubDate>Tue, 17 Nov 2026 04:00:00 GMT</pubDate>
+  </item><item>
+    <title>What Matters in Building Vision-Language-Action Models for Generalist Robots</title>
+    <link>https://olicruiser.github.io/03-%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB/robovlms</link>
+    <guid>https://olicruiser.github.io/03-%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB/robovlms</guid>
+    <description><![CDATA[ 论文基础信息 论文标题：What Matters in Building Vision-Language-Action Models for Generalist Robots (构建通用机器人视觉-语言-动作模型的关键要素) 开源项目：RoboVLMs (GitHub 仓库 ｜ 交互主页) 发表期刊：Nature Machine Intelligence (2026年2月11日在线发表, DOI: 10.1038/s42256-025-01168-7) 作者团队：李星航、李佩炎、钱龙、刘明欢等，通信作者为刘华平教授（清华大学计算机系/智能技术与系统国家重点实验室）与张汉博、郭迪等 核心机构：... ]]></description>
+    <pubDate>Mon, 16 Nov 2026 13:00:00 GMT</pubDate>
+  </item><item>
+    <title>On Agentic Manipulation Policies</title>
+    <link>https://olicruiser.github.io/03-%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB/amp</link>
+    <guid>https://olicruiser.github.io/03-%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB/amp</guid>
+    <description><![CDATA[ 论文基础信息 论文标题：On Agentic Manipulation Policies 开源项目：AMP1 (Agentic Manipulation Policies 1 / ml-amp) 作者团队：Chen Chen, Omid Bagherieh 等 13 人（Apple AIML 团队及合作者） 核心机构：Apple (苹果公司人工智能与机器学习研发中心) 官方资源：GitHub 代码仓库 ｜ 交互式项目主页 ｜ arXiv:2611.09892 论文页面 核心基座：通用前沿多模态大模型（GPT-6 Astra, Claude Opus 5.5, Gemini 4） 核心关联笔记：... ]]></description>
+    <pubDate>Mon, 16 Nov 2026 12:00:00 GMT</pubDate>
+  </item>
+    </channel>
+  </rss>
