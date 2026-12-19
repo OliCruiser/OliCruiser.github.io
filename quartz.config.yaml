@@ -1,0 +1,311 @@
+# yaml-language-server: $schema=./quartz/plugins/quartz-plugins.schema.json
+# 张煜的笔记 · Quartz 5 配置（手机阅读优先）
+# baseUrl 由 scripts/build.mjs 按 SITE_BASE_URL 覆盖（根路径 olicruiser.github.io 或子路径 olicruiser.github.io/notes）
+configuration:
+  pageTitle: 张煜的笔记
+  pageTitleSuffix: ""
+  enableSPA: true
+  enablePopovers: false # 手机上 hover 预览没意义，省一份 JS
+  prefetch: viewport
+  analytics: null # 不引入任何外部统计脚本
+  locale: zh-CN
+  baseUrl: olicruiser.github.io
+  ignorePatterns:
+    - private
+    - templates
+    - .obsidian
+    - "**/*.base"
+    - "**/*.canvas"
+  theme:
+    fontOrigin: local # 不加载任何外部字体，系统字体栈在 custom.scss 里覆盖
+    cdnCaching: false
+    typography:
+      header: system-ui
+      body: system-ui
+      code: ui-monospace
+    colors:
+      lightMode:
+        light: "#fbfaf7"
+        lightgray: "#e6e3dc"
+        gray: "#76736c"
+        darkgray: "#3d3b37"
+        dark: "#1f1e1c"
+        secondary: "#1f5f8b"
+        tertiary: "#2f7a6b"
+        highlight: rgba(31, 95, 139, 0.12)
+        textHighlight: "#fff23688"
+      darkMode:
+        light: "#151517"
+        lightgray: "#2c2c30"
+        gray: "#8a8a90"
+        darkgray: "#d0d0d4"
+        dark: "#ececf0"
+        secondary: "#7fb2d8"
+        tertiary: "#86c2b0"
+        highlight: rgba(127, 178, 216, 0.16)
+        textHighlight: "#b3aa0288"
+  links:
+    markdownLinkResolution: shortest
+  contentIndex:
+    enableSiteMap: true
+    enableRSS: true
+
+plugins:
+  - source: "@quartz-community/created-modified-date"
+    enabled: true
+    options:
+      defaultDateType: modified
+      priority:
+        - frontmatter
+        - filesystem
+    order: 10
+
+  - source: "@quartz-community/syntax-highlighting"
+    enabled: true
+    options:
+      engine: opal
+    order: 60
+
+  - source: "@quartz-community/github-flavored-markdown"
+    enabled: true
+    order: 30
+
+  - source: "@quartz-community/obsidian-flavored-markdown"
+    enabled: true
+    options:
+      comments: true
+      highlight: true
+      wikilinks: true
+      callouts: true
+      mermaid: true
+      diagramRenderer: pele # 自托管渲染器，不走 CDN
+      parseTags: true
+      parseBlockReferences: true
+      enableInHtmlEmbed: false
+      enableYouTubeEmbed: false # 不引外部 iframe
+      enableVideoEmbed: false
+      enableCheckbox: true
+      foldHeadings: false
+      foldLists: false
+    order: 40
+
+  - source: "@quartz-community/table-of-contents"
+    enabled: true
+    order: 50
+    layout:
+      position: right
+      priority: 30
+
+  - source: "@quartz-community/description"
+    enabled: true
+    order: 70
+
+  - source: "@quartz-community/latex"
+    enabled: true
+    options:
+      renderEngine: katex
+    order: 80
+
+  - source: "@quartz-community/citations"
+    enabled: false
+    order: 85
+  - source: "@quartz-community/ox-hugo"
+    enabled: false
+    order: 91
+  - source: "@quartz-community/roam"
+    enabled: false
+    order: 92
+  - source: "@quartz-themes/core"
+    enabled: false
+
+  - source: "@quartz-community/explicit-publish"
+    enabled: false
+
+  - source: "@quartz-community/unlisted-pages"
+    enabled: true
+    options: {}
+    order: 45
+
+  - source: "@quartz-community/encrypted-pages"
+    enabled: false
+
+  - source: "@quartz-community/stacked-pages"
+    enabled: false
+
+  - source: "@quartz-community/alias-redirects"
+    enabled: true
+
+  - source: "@quartz-community/short-permalinks"
+    enabled: true
+    options:
+      optIn: true
+    layout:
+      position: beforeBody
+      priority: 25
+
+  - source: "@quartz-community/favicon"
+    enabled: true
+
+  - source: "@quartz-community/og-image"
+    enabled: false # 构建期会去 Google Fonts 抓字体，且拖慢构建
+
+  - source: "@quartz-community/cname"
+    enabled: false # 沿用现有仓库的 CNAME（若有），不自动生成
+
+  - source: "@quartz-community/canvas-page"
+    enabled: false # 库里没有 .canvas
+
+  - source: "@quartz-community/bases-page"
+    enabled: false # .base 文件已排除
+
+  - source: "@quartz-community/content-page"
+    enabled: true
+  - source: "@quartz-community/folder-page"
+    enabled: true
+  - source: "@quartz-community/tag-page"
+    enabled: true
+
+  - source: "@quartz-community/explorer"
+    enabled: true
+    layout:
+      position: left
+      priority: 50
+
+  - source: "@quartz-community/graph"
+    enabled: true
+    layout:
+      position: right
+      priority: 10
+      display: desktop-only # 手机上不渲染，避免卡顿和 CDN 依赖
+
+  - source: "@quartz-community/search"
+    enabled: true
+    layout:
+      position: left
+      priority: 20
+      group: toolbar
+      groupOptions:
+        grow: true
+
+  - source: "@quartz-community/backlinks"
+    enabled: true
+    layout:
+      position: right
+      priority: 50
+
+  - source: "@quartz-community/article-title"
+    enabled: true
+    layout:
+      position: beforeBody
+      priority: 10
+
+  - source: "@quartz-community/content-meta"
+    enabled: true
+    layout:
+      position: beforeBody
+      priority: 20
+
+  - source: "@quartz-community/tag-list"
+    enabled: true
+    layout:
+      position: beforeBody
+      priority: 30
+
+  - source: "@quartz-community/note-properties"
+    enabled: true
+    options:
+      includeAll: false
+      includedProperties:
+        - description
+        - tags
+        - aliases
+      excludedProperties: []
+      hidePropertiesView: true
+    order: 5
+    layout:
+      position: beforeBody
+      priority: 15
+
+  - source: "@quartz-community/page-title"
+    enabled: true
+    layout:
+      position: left
+      priority: 10
+
+  - source: "@quartz-community/darkmode"
+    enabled: true
+    layout:
+      position: left
+      priority: 30
+      group: toolbar
+
+  - source: "@quartz-community/reader-mode"
+    enabled: true
+    layout:
+      position: left
+      priority: 35
+      group: toolbar
+
+  - source: "@quartz-community/breadcrumbs"
+    enabled: true
+    layout:
+      position: beforeBody
+      priority: 5
+      condition: not-index
+
+  - source: "@quartz-community/comments"
+    enabled: false
+
+  - source: "@quartz-community/footer"
+    enabled: true
+    options:
+      links: {}
+    layout:
+      position: footer
+      priority: 50
+
+  - source: "@quartz-community/recent-notes"
+    enabled: false
+
+  - source: "@quartz-community/spacer"
+    enabled: true
+    options: {}
+    order: 25
+    layout:
+      position: left
+      priority: 25
+      display: mobile-only
+
+  # 本地插件：手机阅读增强（mermaid 全屏双指缩放、图片点击放大、表格/代码横向滚动）
+  - source: "@local/mobile-ux"
+    enabled: true
+    options: {}
+    layout:
+      position: afterBody
+      priority: 90
+
+layout:
+  groups:
+    toolbar:
+      priority: 35
+      direction: row
+      gap: 0.5rem
+  byPageType:
+    "404":
+      positions:
+        beforeBody: []
+        left: []
+        right: []
+    content: {}
+    folder:
+      exclude:
+        - reader-mode
+      positions:
+        right: []
+    tag:
+      exclude:
+        - reader-mode
+      positions:
+        right: []
+    canvas: {}
+    bases: {}

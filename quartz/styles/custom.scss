@@ -1,0 +1,330 @@
+// ============================================================================
+// 张煜的笔记 · 手机阅读样式
+// 这个文件是「无层级」的，优先级高于 Quartz / 插件 / 主题的 CSS layer。
+// ============================================================================
+
+// ---------------------------------------------------------------------------
+// 1. 字体：系统字体栈（含中文），不加载任何外部字体（fontOrigin: local）
+// ---------------------------------------------------------------------------
+:root {
+  --bodyFont:
+    system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "HarmonyOS Sans SC", "MiSans",
+    "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif;
+  --headerFont: var(--bodyFont);
+  --titleFont: var(--bodyFont);
+  --codeFont:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Cascadia Mono", "Roboto Mono",
+    "Noto Sans Mono CJK SC", "Microsoft YaHei Mono", monospace;
+}
+
+html {
+  font-size: 16px; // 1rem = 16px，保证手机上正文不小于 16px
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--bodyFont);
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+
+// ---------------------------------------------------------------------------
+// 2. 正文排版：手机优先
+// ---------------------------------------------------------------------------
+article {
+  font-size: 1.0625rem; // 17px
+  line-height: 1.8;
+  max-width: 100%;
+
+  > * {
+    max-width: 100%;
+  }
+
+  h1 {
+    font-size: 1.55rem;
+    line-height: 1.35;
+  }
+  h2 {
+    font-size: 1.32rem;
+    line-height: 1.4;
+    margin-top: 2rem;
+  }
+  h3 {
+    font-size: 1.15rem;
+    line-height: 1.45;
+  }
+  h4,
+  h5,
+  h6 {
+    font-size: 1.05rem;
+  }
+
+  p,
+  li {
+    line-height: 1.8;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.35rem;
+  }
+
+  // 行内代码太长时允许断行，避免把页面撑宽
+  :not(pre) > code {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
+// 长 URL / 长英文单词不撑破页面
+article a {
+  overflow-wrap: anywhere;
+}
+
+// ---------------------------------------------------------------------------
+// 3. 代码块 / 表格 / 公式：横向滚动，不撑破页面
+// ---------------------------------------------------------------------------
+pre {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.table-container {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1rem 0;
+  border: 1px solid var(--lightgray);
+  border-radius: 8px;
+
+  & > table {
+    margin: 0;
+    padding: 0;
+    width: max-content;
+    min-width: 100%;
+  }
+}
+
+table {
+  font-size: 0.95rem;
+}
+
+.katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.25rem 0;
+}
+
+// ---------------------------------------------------------------------------
+// 3b. 面包屑：插件把根节点写死成英文 "Home"，这里换成中文
+// ---------------------------------------------------------------------------
+.breadcrumb-container .breadcrumb-element:first-child > a {
+  font-size: 0;
+
+  &::before {
+    content: "首页";
+    font-size: 1rem;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 4. 图片：点击放大
+// ---------------------------------------------------------------------------
+article img {
+  max-width: 100%;
+  height: auto;
+  cursor: zoom-in;
+  border-radius: 6px;
+}
+
+// ---------------------------------------------------------------------------
+// 5. mermaid：外层可横向滚动 + 点击全屏（查看器脚本在 plugins/mobile-ux）
+// ---------------------------------------------------------------------------
+.mermaid-diagram {
+  position: relative;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.25rem 0;
+  padding: 0.5rem;
+  border: 1px solid var(--lightgray);
+  border-radius: 8px;
+  background: var(--light);
+}
+
+.mermaid-diagram.qmv-zoomable {
+  cursor: zoom-in;
+
+  &::after {
+    content: "点击全屏 · 可双指缩放";
+    position: absolute;
+    top: 0.35rem;
+    right: 0.5rem;
+    font-size: 0.72rem;
+    line-height: 1;
+    padding: 0.25rem 0.45rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--lightgray) 70%, transparent);
+    color: var(--gray);
+    pointer-events: none;
+  }
+}
+
+.mermaid-diagram svg,
+div.mermaid svg {
+  // Pele 会在 svg 上写内联 style="max-width:100%"，会把宽图压到手机屏宽里看不清；
+  // 这里用 !important 覆盖成原始宽度，交给外层容器横向滚动。
+  max-width: none !important;
+  width: auto;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+// Quartz 自带的展开按钮 / 弹层不支持双指缩放，隐藏掉，统一走本地查看器
+.mermaid-diagram .expand-button,
+pre > .expand-button,
+#mermaid-container {
+  display: none !important;
+}
+
+// ---------------------------------------------------------------------------
+// 6. 全屏查看器（mermaid + 图片共用）
+// ---------------------------------------------------------------------------
+.qmv {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+  background: rgba(12, 12, 14, 0.94);
+  touch-action: none;
+  overscroll-behavior: contain;
+
+  &.qmv-open {
+    display: block;
+  }
+}
+
+html.qmv-lock,
+html.qmv-lock body {
+  overflow: hidden !important;
+}
+
+.qmv-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+
+  &.qmv-dragging {
+    cursor: grabbing;
+  }
+}
+
+.qmv-content {
+  transform-origin: center center;
+  will-change: transform;
+  touch-action: none;
+
+  > svg,
+  > img {
+    display: block;
+    max-width: none;
+    background: #fff;
+    border-radius: 6px;
+    padding: 8px;
+  }
+
+  > img {
+    background: transparent;
+    padding: 0;
+  }
+}
+
+.qmv-bar {
+  position: absolute;
+  left: 50%;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.4rem;
+  border-radius: 999px;
+  background: rgba(32, 32, 36, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  z-index: 2;
+}
+
+.qmv-btn {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 0.75rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #f2f2f4;
+  font-size: 1.05rem;
+  font-family: var(--bodyFont);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(255, 255, 255, 0.14);
+  }
+}
+
+.qmv-close {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+// ---------------------------------------------------------------------------
+// 7. 手机端整体细节
+// ---------------------------------------------------------------------------
+@media all and (max-width: 800px) {
+  article {
+    font-size: 1.0625rem;
+  }
+
+  // 侧栏（TOC / 反向链接）在手机上放到正文下面，限制高度
+  .sidebar.right {
+    max-width: 100%;
+  }
+
+  .page-header {
+    padding-top: 0.5rem;
+  }
+
+  // 表格、代码块在手机上更紧凑
+  pre {
+    font-size: 0.84rem;
+  }
+
+  .table-container > table {
+    font-size: 0.88rem;
+  }
+
+  th,
+  td {
+    padding: 0.3rem 0.5rem;
+  }
+}
+
+// 打印时不要弹层
+@media print {
+  .qmv {
+    display: none !important;
+  }
+}

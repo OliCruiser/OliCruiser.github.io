@@ -1,0 +1,105 @@
+{
+  "$comment": "同步知识库到 content/ 的规则。只读知识库，绝不写回。每一组一个 enabled 开关，想放回哪一组就把它改成 false。",
+  "source": "C:/Users/ASUS/Documents/张煜的笔记",
+  "dest": "content",
+
+  "groups": {
+    "vault-meta": {
+      "enabled": true,
+      "comment": "Obsidian 自身的目录与文件，任何时候都不发布",
+      "dirs": [".git", ".obsidian", ".trash"],
+      "files": ["三端同步测试.md"],
+      "extensions": [".base", ".canvas"]
+    },
+    "templates": {
+      "enabled": true,
+      "comment": "90 模板/：模板本身不是内容",
+      "dirs": ["90 模板"]
+    },
+    "daily": {
+      "enabled": true,
+      "comment": "05 日常与随笔/：日记、随笔、周闭环，私人内容",
+      "dirs": ["05 日常与随笔"]
+    },
+    "personal-profile": {
+      "enabled": true,
+      "comment": "个人资料：学校、导师、实习公司、经济状况",
+      "files": ["00 导航/我的个人资料.md"]
+    },
+    "personal-nav": {
+      "enabled": true,
+      "comment": "个人硬件台账与个人路线（学校实验室 + 实习公司硬件）",
+      "files": ["00 导航/实验硬件与个人科研基线.md", "00 导航/主线.md"]
+    },
+    "engineering-records": {
+      "enabled": true,
+      "comment": "04 课题与方案/：未发表实验复盘、内部管线需求、本地仓库与审计档案路径",
+      "dirs": ["04 课题与方案"]
+    },
+    "unpublished-paper": {
+      "enabled": true,
+      "comment": "自己未发表的论文稿、课题方案与审稿意见（双盲评审风险 + 内部算力/费用台账）",
+      "dirs": ["04 课题与方案/Robot-use Agent"],
+      "files": [
+        "02 综述与调研/Policy触发Agent与异常上报前沿调研.md",
+        "02 综述与调研/双臂操作的执行核验与局部恢复 - ZeroMani 近邻审查.md"
+      ]
+    },
+    "paid-course": {
+      "enabled": false,
+      "comment": "已发布：具身从入门到科研or求职（26 篇，含 全文/ 与 笔记/）。父目录 04 课题与方案 仍被 engineering-records 整目录排除，这一棵子树靠下面的 allowDirs 挖回",
+      "dirs": ["04 课题与方案/具身从入门到科研or求职"]
+    },
+    "obsidian-homepage": {
+      "enabled": true,
+      "comment": "原首页依赖 .base 视图，Quartz 不支持；站点首页由 sync 脚本生成 content/index.md",
+      "files": ["00 首页.md"]
+    },
+    "oversized-attachments": {
+      "enabled": true,
+      "comment": "超过体积上限或不适合发布的附件",
+      "fileNames": [
+        "机器人操作的数学导论2015高清版.pdf",
+        "具身大脑发展脉络-01.png",
+        "robot_math.zip"
+      ]
+    }
+  },
+
+  "allowDirs": ["04 课题与方案/具身从入门到科研or求职"],
+  "$commentAllowDirs": "白名单子树（相对知识库根）：即使落在仍启用的排除目录里也照常同步，用来从一个被整目录排除的父目录里挖回个别子树。scripts/sync-content.mjs 与 scripts/verify-exclusions.mjs 都读这一项；改这里就同时改同步与闸门，不用改代码。",
+
+  "maxFileSizeMB": 10,
+
+  "mapFrontmatter": {
+    "原文更新": "modified",
+    "alias": "aliases"
+  },
+
+  "stripLeadingH1": true,
+  "neutralizeLinksToExcluded": true,
+
+  "desensitize": {
+    "$comment": "只作用于复制出来的副本，绝不写回知识库。顺序敏感：先具体后通用。",
+    "replacements": [
+      { "from": "zhangyu@DESKTOP-RIKK52J", "to": "user@host", "why": "本机用户名@主机名" },
+      { "from": "DESKTOP-RIKK52J", "to": "host", "why": "本机主机名" },
+      { "from": "zhangyu-dsw", "to": "<内网算力主机>", "why": "内部算力主机名" },
+      { "from": "/mnt/d/zhangyu/", "to": "<本地路径>/", "why": "WSL 绝对路径（含用户名）" },
+      { "from": "D:/zhangyu/", "to": "<本地路径>/", "why": "Windows 绝对路径（含用户名）" },
+      { "from": "d:\\zhangyu\\", "to": "<本地路径>\\", "why": "Windows 绝对路径（含用户名）" },
+      { "from": "C:/Users/ASUS/", "to": "<本地路径>/", "why": "Windows 用户目录" },
+      { "from": "C:\\Users\\ASUS\\", "to": "<本地路径>\\", "why": "Windows 用户目录" },
+      { "from": "/home/zhangyu/", "to": "<本地路径>/", "why": "Linux 用户目录" },
+      { "from": "zhangyu", "to": "<用户>", "why": "兜底：任何残留的用户名" }
+    ],
+    "stripLinkHosts": ["feishu.cn", "larksuite.com", "larkoffice.com", "feishupkg.com"],
+    "stripLinkNote": "指向这些域名的 markdown 链接只保留文字（链接标题），去掉 URL"
+  },
+
+  "pruneUnreferencedAssets": true,
+
+  "generateIndex": true,
+  "indexTitle": "张煜的笔记",
+  "indexSubtitle": "具身智能研究笔记 · 知识基石 / 综述调研 / 论文精读"
+}

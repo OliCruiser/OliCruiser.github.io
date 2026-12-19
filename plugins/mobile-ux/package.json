@@ -1,0 +1,35 @@
+{
+  "name": "@local/mobile-ux",
+  "version": "1.0.0",
+  "private": true,
+  "description": "手机阅读增强：mermaid 全屏双指缩放、图片点击放大（本地插件，不依赖任何 CDN）",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js"
+    },
+    "./components": {
+      "import": "./dist/components/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "sideEffects": false,
+  "quartz": {
+    "name": "mobile-ux",
+    "displayName": "Mobile UX",
+    "category": "component",
+    "quartzVersion": ">=5.1.0",
+    "defaultOrder": 90,
+    "defaultEnabled": true,
+    "defaultOptions": {},
+    "components": {
+      "MobileUx": {
+        "displayName": "Mobile UX",
+        "description": "mermaid / 图片全屏查看器（双指缩放、拖动、双击）",
+        "defaultPosition": "afterBody",
+        "defaultPriority": 90
+      }
+    }
+  }
+}
