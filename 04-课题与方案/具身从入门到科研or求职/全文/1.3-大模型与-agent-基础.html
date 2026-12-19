@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="zh" dir="ltr"><head><title>大模型与 Agent 基础：从语言建模到递归自我改进</title><meta charset="utf-8"/><link rel="preload" href="../../../index-4884ccc8.css" as="style"/><link rel="preload" href="../../../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="张煜的笔记"/><meta property="og:title" content="大模型与 Agent 基础：从语言建模到递归自我改进"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-10-22T16:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="大模型与 Agent 基础：从语言建模到递归自我改进"/><meta name="twitter:description" content="本章目标 理解大模型如何训练和生成，掌握 Agent 的工具、记忆、规划与反馈机制，理解它们如何连接机器人系统；重点介绍 RSI（Recursive Self-Improvement，递归自我改进）的主要路线、代表工作与评测方法。 一、先建立整体认识：大模型、Agent 和 RSI 分别是什么？ 1.1 三个概念，三个层次 概念 核心问题 典型例子 大语言模型 LLM 给定上下文，接下来生成什么？ 回答问题、生成代码、输出工具参数 Agent 智能体系统 为完成目标，下一步应采取什么行动？ 搜索资料、运行代码、读取反馈、继续执行 RSI 递归自我改进 系统怎样改进自身，并让后续改进更有效？ 修..."/><meta property="og:description" content="本章目标 理解大模型如何训练和生成，掌握 Agent 的工具、记忆、规划与反馈机制，理解它们如何连接机器人系统；重点介绍 RSI（Recursive Self-Improvement，递归自我改进）的主要路线、代表工作与评测方法。 一、先建立整体认识：大模型、Agent 和 RSI 分别是什么？ 1.1 三个概念，三个层次 概念 核心问题 典型例子 大语言模型 LLM 给定上下文，接下来生成什么？ 回答问题、生成代码、输出工具参数 Agent 智能体系统 为完成目标，下一步应采取什么行动？ 搜索资料、运行代码、读取反馈、继续执行 RSI 递归自我改进 系统怎样改进自身，并让后续改进更有效？ 修..."/><meta property="og:image:alt" content="本章目标 理解大模型如何训练和生成，掌握 Agent 的工具、记忆、规划与反馈机制，理解它们如何连接机器人系统；重点介绍 RSI（Recursive Self-Improvement，递归自我改进）的主要路线、代表工作与评测方法。 一、先建立整体认识：大模型、Agent 和 RSI 分别是什么？ 1.1 三个概念，三个层次 概念 核心问题 典型例子 大语言模型 LLM 给定上下文，接下来生成什么？ 回答问题、生成代码、输出工具参数 Agent 智能体系统 为完成目标，下一步应采取什么行动？ 搜索资料、运行代码、读取反馈、继续执行 RSI 递归自我改进 系统怎样改进自身，并让后续改进更有效？ 修..."/><meta property="og:image" content="https://olicruiser.github.io/static/og-image.png"/><meta property="og:image:url" content="https://olicruiser.github.io/static/og-image.png"/><meta name="twitter:image" content="https://olicruiser.github.io/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="olicruiser.github.io"/><meta property="og:url" content="https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E5%85%A8%E6%96%87/1.3-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E4%B8%8E-agent-%E5%9F%BA%E7%A1%80"/><meta property="twitter:url" content="https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E5%85%A8%E6%96%87/1.3-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E4%B8%8E-agent-%E5%9F%BA%E7%A1%80"/><link rel="canonical" href="https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E5%85%A8%E6%96%87/1.3-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E4%B8%8E-agent-%E5%9F%BA%E7%A1%80"/><link rel="icon" href="../../../static/icon.png"/><meta name="description" content="本章目标 理解大模型如何训练和生成，掌握 Agent 的工具、记忆、规划与反馈机制，理解它们如何连接机器人系统；重点介绍 RSI（Recursive Self-Improvement，递归自我改进）的主要路线、代表工作与评测方法。 一、先建立整体认识：大模型、Agent 和 RSI 分别是什么？ 1.1 三个概念，三个层次 概念 核心问题 典型例子 大语言模型 LLM 给定上下文，接下来生成什么？ 回答问题、生成代码、输出工具参数 Agent 智能体系统 为完成目标，下一步应采取什么行动？ 搜索资料、运行代码、读取反馈、继续执行 RSI 递归自我改进 系统怎样改进自身，并让后续改进更有效？ 修..."/><meta name="generator" content="Quartz"/><link href="../../../index-4884ccc8.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../../component-5073f636.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../../static/resource-style-d31f5e6c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../../static/resource-style-52d43ad7.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../../static/resource-style-59e3b7a2.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../../../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../../../static/", location.href).href</script><link rel="stylesheet" href="../../../static/katex/katex.min.css" data-persist="true"/></head><body data-slug="04-课题与方案/具身从入门到科研or求职/全文/1.3-大模型与-agent-基础" data-basepath><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="../../..">张煜的笔记</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="搜索" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>搜索</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="搜索内容..." placeholder="搜索内容..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="暗色模式" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="暗色模式"><title>暗色模式</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="亮色模式"><title>亮色模式</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="阅读模式" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="阅读模式"><title>阅读模式</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-19" aria-label="探索"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>探索</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-19" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../../04-课题与方案/">04 课题与方案</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../../04-课题与方案/具身从入门到科研or求职/">具身从入门到科研or求职</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../../04-课题与方案/具身从入门到科研or求职/全文/">全文</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>大模型与 Agent 基础：从语言建模到递归自我改进</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">大模型与 Agent 基础：从语言建模到递归自我改进</h1><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-10-22T16:00:00.000Z">2026年10月23日</time><span>47分钟阅读</span></p><ul class="tags" data-quartz-plugin="tag-list" data-quartz-component="TagList"><li><a href="../../../tags/llm" class="internal tag-link">llm</a></li><li><a href="../../../tags/agent" class="internal tag-link">agent</a></li><li><a href="../../../tags/rsi" class="internal tag-link">rsi</a></li><li><a href="../../../tags/具身智能入门" class="internal tag-link">具身智能入门</a></li></ul></div></div><article class="popover-hint handbook" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-div"><div class="callout insight" data-callout="insight"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">本章目标</div></div><div class="callout-content">
+<p>理解大模型如何训练和生成，掌握 Agent 的工具、记忆、规划与反馈机制，理解它们如何连接机器人系统；重点介绍 RSI（Recursive Self-Improvement，递归自我改进）的主要路线、代表工作与评测方法。</p>
+</div></div></div>
+<div class="el-h2"><h2 id="一先建立整体认识大模型agent-和-rsi-分别是什么" data-heading="一、先建立整体认识：大模型、Agent 和 RSI 分别是什么？"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>一、先建立整体认识：大模型、Agent 和 RSI 分别是什么？<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#一先建立整体认识大模型agent-和-rsi-分别是什么" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-h3"><h3 id="11-三个概念三个层次" data-heading="1.1 三个概念，三个层次"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>1.1 三个概念，三个层次<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#11-三个概念三个层次" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">概念</th><th style="text-align:left;">核心问题</th><th style="text-align:left;">典型例子</th></tr></thead><tbody><tr><td style="text-align:left;">大语言模型 LLM</td><td style="text-align:left;">给定上下文，接下来生成什么？</td><td style="text-align:left;">回答问题、生成代码、输出工具参数</td></tr><tr><td style="text-align:left;">Agent 智能体系统</td><td style="text-align:left;">为完成目标，下一步应采取什么行动？</td><td style="text-align:left;">搜索资料、运行代码、读取反馈、继续执行</td></tr><tr><td style="text-align:left;">RSI 递归自我改进</td><td style="text-align:left;">系统怎样改进自身，并让后续改进更有效？</td><td style="text-align:left;">修改自身执行代码、优化研究流程、改进产生新版本的机制</td></tr></tbody></table></div></div>
+<div class="el-p"><p>LLM 可以作为 Agent 的决策组件。Agent 还需要工具执行、状态管理、任务反馈和运行时控制。RSI 则进一步把 Agent、模型或其改进过程本身纳入优化对象。</p></div>
+<div class="el-p"><p>例如，机器人收到“把桌上的杯子放进盒子”这一任务：</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>大模型可以解析指令、生成计划或工具请求；</li>
+<li><span class="list-bullet"></span>Agent 系统调用感知与抓取技能，读取实际反馈，并决定是否重试；</li>
+<li><span class="list-bullet"></span>自我改进系统可以在多次任务后，提出更好的技能选择、失败恢复或训练方案，并验证这些修改是否有效。</li>
+</ul></div>
+<div class="el-h3"><h3 id="12-一个重要区别系统变好了不一定意味着模型权重更新了" data-heading="1.2 一个重要区别：系统变好了，不一定意味着模型权重更新了"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>1.2 一个重要区别：系统变好了，不一定意味着模型权重更新了<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#12-一个重要区别系统变好了不一定意味着模型权重更新了" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><strong><em>下面几件事需要分别理解：</em></strong></p></div>
+<div class="el-ol"><ol>
+<li><strong><em>对话增加了历史内容；</em></strong></li>
+<li><strong><em>系统保存了新的记忆或技能代码；</em></strong></li>
+<li><strong><em>提示词、工具或执行流程发生变化；</em></strong></li>
+<li><strong><em>模型通过梯度训练更新了参数；</em></strong></li>
+<li><strong><em>产生改进的方法本身也发生变化。</em></strong></li>
+</ol></div>
+<div class="el-p"><p>它们都可能改善表现，但学习机制、成本与可迁移性不同。自演化系统的组件分类可参考 <a href="https://arxiv.org/abs/2507.21046" class="external external-link">A Survey of Self-Evolving Agents<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-div"><div class="callout figure" data-callout="figure"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">Figure</div></div><div class="callout-content">
+<p><span class="internal-embed media-embed image-embed is-loaded" src="附件/大模型与Agent基础-图01-模型训练与Agent执行闭环.png" alt="附件/大模型与Agent基础-图01-模型训练与Agent执行闭环.png"><img src="../../../附件/大模型与agent基础-图01-模型训练与agent执行闭环.png" alt="附件/大模型与Agent基础-图01-模型训练与Agent执行闭环.png"/></span></p>
+<p>图 1：模型生成、训练阶段与 Agent 执行闭环。</p>
+</div></div></div>
+<div class="el-h2"><h2 id="二大模型基础从-token-到条件生成" data-heading="二、大模型基础：从 Token 到条件生成"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>二、大模型基础：从 Token 到条件生成<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#二大模型基础从-token-到条件生成" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-h3"><h3 id="21-token词表与上下文" data-heading="2.1 Token、词表与上下文"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>2.1 Token、词表与上下文<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#21-token词表与上下文" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>模型通常先把文本转换成 Token，再将 Token 映射成向量。Token 可能对应一个字、一个词的一部分、标点、代码片段或特殊标记，并不总与自然语言的“词”一一对应。</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">术语</th><th style="text-align:left;">含义</th><th style="text-align:left;">学习时要注意什么</th></tr></thead><tbody><tr><td style="text-align:left;">Tokenizer</td><td style="text-align:left;">文本与 Token 序列的转换器</td><td style="text-align:left;">不同模型的切分方式不同</td></tr><tr><td style="text-align:left;">Vocabulary</td><td style="text-align:left;">Token 词表</td><td style="text-align:left;">决定可表示的离散符号集合</td></tr><tr><td style="text-align:left;">Embedding</td><td style="text-align:left;">Token 的向量表示</td><td style="text-align:left;">通过训练学习</td></tr><tr><td style="text-align:left;">Context</td><td style="text-align:left;">当前提供给模型的信息</td><td style="text-align:left;">包含指令、历史、资料和工具结果</td></tr><tr><td style="text-align:left;">Context window</td><td style="text-align:left;">单次处理的上下文长度范围</td><td style="text-align:left;">长度增加不保证有效利用每一条信息</td></tr></tbody></table></div></div>
+<div class="el-p"><p>入门教程：<a href="https://huggingface.co/learn/llm-course" class="external external-link">Hugging Face LLM Course<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h3"><h3 id="22-自回归语言建模逐步生成下一个-token" data-heading="2.2 自回归语言建模：逐步生成下一个 Token"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>2.2 自回归语言建模：逐步生成下一个 Token<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#22-自回归语言建模逐步生成下一个-token" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>典型自回归模型将一段序列的概率分解为：</p></div>
+<div class="el-p"><p><div class="math math-block is-loaded"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span><span class="mrel mtight">:</span><span class="mord mathnormal mtight" style="margin-right:0.1389em;">T</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.0954em;vertical-align:-1.2671em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.8283em;"><span style="top:-1.8829em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∏</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">T</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2671em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mrel mtight">&lt;</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1774em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span></div></p></div>
+<div class="el-p"><p>模型根据已有 Token 预测下一个 Token，生成后再将它加入上下文，继续预测。</p></div>
+<div class="el-p"><p>预训练中的常见目标是最小化负对数似然：</p></div>
+<div class="el-p"><p><div class="math math-block is-loaded"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathcal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">L</span><span class="mord mathnormal mtight" style="margin-right:0.109em;">M</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.3em;vertical-align:-1.25em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.9em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.25em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mrel mtight">&lt;</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1774em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span></div></p></div>
+<div class="el-p"><p>这一训练目标能<strong><em>支持语言、代码和知识相关能力的形成</em></strong>，但生成概率并不是事实真实性的保证。涉及外部事实时，仍需要检索、执行或其他验证。</p></div>
+<div class="el-p"><p>系统学习：<a href="https://cs336.stanford.edu/" class="external external-link">Stanford CS336: Language Modeling from Scratch<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h3"><h3 id="23-transformer为什么能够结合上下文" data-heading="2.3 Transformer：为什么能够结合上下文？"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>2.3 Transformer：为什么能够结合上下文？<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#23-transformer为什么能够结合上下文" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-div"><div class="callout figure" data-callout="figure"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">Figure</div></div><div class="callout-content">
+<p><span class="internal-embed media-embed image-embed is-loaded" src="附件/大模型与Agent基础-图02-Transformer架构.png" alt="附件/大模型与Agent基础-图02-Transformer架构.png"><img src="../../../附件/大模型与agent基础-图02-transformer架构.png" alt="附件/大模型与Agent基础-图02-Transformer架构.png"/></span></p>
+<p>Transformer 编码器—解码器经典架构示意（Vaswani et al., 2017）。</p>
+</div></div></div>
+<div class="el-p"><p>Transformer 中最重要的组成包括：</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>注意力机制：</strong> 根据当前表示，从其他位置聚合相关信息；</li>
+<li><span class="list-bullet"></span><strong>前馈网络：</strong> 对每个位置的表示进行非线性变换；</li>
+<li><span class="list-bullet"></span><strong>位置机制：</strong> 提供序列位置或相对位置信息；</li>
+<li><span class="list-bullet"></span><strong>残差连接和归一化：</strong> 支持深层网络的训练和信息传递；</li>
+<li><span class="list-bullet"></span><strong>因果掩码：</strong> 自回归生成时，限制模型使用尚未出现的未来 Token。</li>
+</ul></div>
+<div class="el-p"><p>缩放点积注意力可以写成：</p></div>
+<div class="el-p"><p><div class="math math-block is-loaded"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">Attention</span></span><span class="mopen">(</span><span class="mord mathnormal">Q</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4761em;vertical-align:-0.95em;"></span><span class="mord"><span class="mord mathrm">softmax</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.5261em;"><span style="top:-2.2528em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8572em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-2.8172em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1828em;"><span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">Q</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">⊤</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.93em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span></span></div></p></div>
+<div class="el-p"><p>可以将 <span class="math math-inline is-loaded"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span></span></span></span></span> 理解为查询、<span class="math math-inline is-loaded"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span></span> 理解为用于匹配的索引表示、<span class="math math-inline is-loaded"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span></span> 理解为被聚合的信息。因果掩码在自回归模型中进一步限制可访问的位置。an</p></div>
+<div class="el-p"><p>原始论文：<a href="https://arxiv.org/abs/1706.03762" class="external external-link">Attention Is All You Need<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h3"><h3 id="24-densemoe-与推理模型" data-heading="2.4 Dense、MoE 与推理模型"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>2.4 Dense、MoE 与推理模型<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#24-densemoe-与推理模型" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">类型</th><th style="text-align:left;">主要特点</th><th style="text-align:left;">阅读入口</th></tr></thead><tbody><tr><td style="text-align:left;">Dense 稠密模型</td><td style="text-align:left;">通常每个 Token 经过各层主要参数</td><td style="text-align:left;"><a href="https://arxiv.org/abs/2407.21783" class="external external-link">Llama 3 技术报告<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td></tr><tr><td style="text-align:left;">MoE 混合专家模型</td><td style="text-align:left;">路由器为 Token 选择部分专家计算</td><td style="text-align:left;"><a href="https://arxiv.org/abs/2412.19437" class="external external-link">DeepSeek-V3 技术报告<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td></tr><tr><td style="text-align:left;">包含 Dense/MoE 的模型家族</td><td style="text-align:left;">不同规模、架构与运行模式</td><td style="text-align:left;"><a href="https://arxiv.org/abs/2505.09388" class="external external-link">Qwen3 技术报告<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td></tr><tr><td style="text-align:left;">推理强化的模型</td><td style="text-align:left;">通过后训练等方法提升复杂问题求解表现</td><td style="text-align:left;"><a href="https://arxiv.org/abs/2501.12948" class="external external-link">DeepSeek-R1 技术报告<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td></tr></tbody></table></div></div>
+<div class="el-p"><p>这些是帮助理解技术路线的代表版本，不是当前能力排名。推理能力与 Dense/MoE 也不是互斥分类。</p></div>
+<div class="el-p"><p>MoE 的总参数量、每个 Token 的激活参数量和部署显存需求是不同概念。只比较“激活多少参数”，不能完整判断部署成本。</p></div>
+<div class="el-h3"><h3 id="25-推理时还需要理解哪些概念" data-heading="2.5 推理时还需要理解哪些概念？"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>2.5 推理时还需要理解哪些概念？<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#25-推理时还需要理解哪些概念" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">概念</th><th style="text-align:left;">作用</th><th style="text-align:left;">常见误解</th></tr></thead><tbody><tr><td style="text-align:left;">Prefill</td><td style="text-align:left;">处理输入上下文</td><td style="text-align:left;">输入很长也会产生计算开销</td></tr><tr><td style="text-align:left;">Decode</td><td style="text-align:left;">逐步生成输出</td><td style="text-align:left;">输出长度会影响延迟与成本</td></tr><tr><td style="text-align:left;">KV Cache</td><td style="text-align:left;">复用先前注意力计算中的 Key/Value</td><td style="text-align:left;">缓存不是一次新的参数训练</td></tr><tr><td style="text-align:left;">Temperature</td><td style="text-align:left;">调整采样分布</td><td style="text-align:left;">更随机不意味着更正确</td></tr><tr><td style="text-align:left;">推理时计算</td><td style="text-align:left;">增加候选生成、搜索或验证</td><td style="text-align:left;">更多计算需要与收益一起评估</td></tr></tbody></table></div></div>
+<div class="el-p"><p>相关教程：<a href="https://huggingface.co/learn/llm-course" class="external external-link">Hugging Face LLM Course<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h2"><h2 id="三大模型怎样训练预训练sft偏好优化与强化学习" data-heading="三、大模型怎样训练：预训练、SFT、偏好优化与强化学习"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>三、大模型怎样训练：预训练、SFT、偏好优化与强化学习<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#三大模型怎样训练预训练sft偏好优化与强化学习" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-h3"><h3 id="31-常见训练阶段" data-heading="3.1 常见训练阶段"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>3.1 常见训练阶段<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#31-常见训练阶段" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">阶段</th><th style="text-align:left;">常见数据或信号</th><th style="text-align:left;">主要目标</th></tr></thead><tbody><tr><td style="text-align:left;">预训练</td><td style="text-align:left;">文本、代码，或扩展后的多模态数据</td><td style="text-align:left;">学习通用表示和生成规律</td></tr><tr><td style="text-align:left;">继续预训练</td><td style="text-align:left;">领域语料或新增语料</td><td style="text-align:left;">适配领域和知识分布</td></tr><tr><td style="text-align:left;">SFT，监督微调</td><td style="text-align:left;">指令—答案、工具轨迹、任务示范</td><td style="text-align:left;">学习任务行为、格式和交互模式</td></tr><tr><td style="text-align:left;">偏好优化</td><td style="text-align:left;">较好/较差回答、排序或评分</td><td style="text-align:left;">让行为更符合目标偏好</td></tr><tr><td style="text-align:left;">RLVR 等强化学习</td><td style="text-align:left;">执行结果、答案验证、任务奖励</td><td style="text-align:left;">提升可评价任务上的表现</td></tr><tr><td style="text-align:left;">蒸馏</td><td style="text-align:left;">更强模型或搜索产生的结果</td><td style="text-align:left;">将较昂贵的能力迁移给目标模型</td></tr></tbody></table></div></div>
+<div class="el-p"><p>实际配方可以交替、多阶段组合，不是所有模型都严格按同一顺序训练。</p></div>
+<div class="el-h3"><h3 id="32-rlhfdpo-与-rlvr-分别是什么" data-heading="3.2 RLHF、DPO 与 RLVR 分别是什么？"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>3.2 RLHF、DPO 与 RLVR 分别是什么？<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#32-rlhfdpo-与-rlvr-分别是什么" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><strong>RLHF：从人类反馈中进行强化学习。</strong></p></div>
+<div class="el-p"><p>经典流程包含示范微调、偏好数据、奖励模型，以及基于奖励的策略优化。学习入口：<a href="https://arxiv.org/abs/2203.02155" class="external external-link">Training language models to follow instructions with human feedback<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-p"><p><strong>DPO：直接偏好优化。</strong></p></div>
+<div class="el-p"><p>利用成对偏好数据构造训练目标，在其推导和设置下，不需要另行训练显式奖励模型并运行传统 RLHF 的在线优化流程。学习入口：<a href="https://arxiv.org/abs/2305.18290" class="external external-link">Direct Preference Optimization<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-p"><p><strong>RLVR：使用可验证奖励的强化学习。</strong></p></div>
+<div class="el-p"><p>例如，根据数学答案检查、程序执行或测试结果产生奖励。验证器的覆盖范围决定了奖励能够反映哪些能力。<a href="https://arxiv.org/abs/2501.12948" class="external external-link">DeepSeek-R1<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> 是相关推理后训练的代表阅读材料。</p></div>
+<div class="el-h3"><h3 id="33-全量微调与-lora" data-heading="3.3 全量微调与 LoRA"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>3.3 全量微调与 LoRA<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#33-全量微调与-lora" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>全量微调更新模型的大量或全部参数；LoRA 则在部分权重上引入低秩增量，减少需要训练的参数。</p></div>
+<div class="el-p"><p>LoRA 是参数高效适配方法，可以用于 SFT 等训练。它与“优化提示词”“检索资料”“写入记忆”具有不同的更新机制。</p></div>
+<div class="el-p"><p>论文：<a href="https://arxiv.org/abs/2106.09685" class="external external-link">LoRA: Low-Rank Adaptation of Large Language Models<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h3"><h3 id="34-训练时学习与推理时改进" data-heading="3.4 训练时学习与推理时改进"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>3.4 训练时学习与推理时改进<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#34-训练时学习与推理时改进" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">方法</th><th style="text-align:left;">主要改变什么</th><th style="text-align:left;">通常更新模型权重吗？</th></tr></thead><tbody><tr><td style="text-align:left;">Few-shot / In-context learning</td><td style="text-align:left;">输入示例与上下文</td><td style="text-align:left;">否</td></tr><tr><td style="text-align:left;">提示词优化</td><td style="text-align:left;">提示词和系统配置</td><td style="text-align:left;">通常否</td></tr><tr><td style="text-align:left;">RAG</td><td style="text-align:left;">输入中的外部知识</td><td style="text-align:left;">通常否</td></tr><tr><td style="text-align:left;">多候选采样与验证</td><td style="text-align:left;">推理计算和选择过程</td><td style="text-align:left;">通常否</td></tr><tr><td style="text-align:left;">SFT / LoRA / RL</td><td style="text-align:left;">模型参数</td><td style="text-align:left;">是</td></tr></tbody></table></div></div>
+<div class="el-p"><p>这张表也是理解 RSI 的基础：有些改进发生在模型外部，有些改变参数，有些改变整个学习过程。</p></div>
+<div class="el-h2"><h2 id="四agent-基础把生成能力接到执行环境" data-heading="四、Agent 基础：把生成能力接到执行环境"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>四、Agent 基础：把生成能力接到执行环境<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#四agent-基础把生成能力接到执行环境" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-h3"><h3 id="41-agent-需要哪些组件" data-heading="4.1 Agent 需要哪些组件？"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>4.1 Agent 需要哪些组件？<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#41-agent-需要哪些组件" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">组件</th><th style="text-align:left;">作用</th><th style="text-align:left;">例子</th></tr></thead><tbody><tr><td style="text-align:left;">目标与状态</td><td style="text-align:left;">记录任务、进度和约束</td><td style="text-align:left;">当前在哪一步、还缺哪些信息</td></tr><tr><td style="text-align:left;">模型决策</td><td style="text-align:left;">选择下一步行动或输出</td><td style="text-align:left;">调用搜索、运行代码、结束任务</td></tr><tr><td style="text-align:left;">工具接口</td><td style="text-align:left;">描述可执行能力及参数</td><td style="text-align:left;">搜索、数据库、机器人技能</td></tr><tr><td style="text-align:left;">执行运行时</td><td style="text-align:left;">实际执行工具并返回结果</td><td style="text-align:left;">Python 函数、服务、控制节点</td></tr><tr><td style="text-align:left;">记忆与检索</td><td style="text-align:left;">提供经验和外部资料</td><td style="text-align:left;">任务历史、技能库、文档索引</td></tr><tr><td style="text-align:left;">验证与反馈</td><td style="text-align:left;">判断是否有效、是否完成</td><td style="text-align:left;">测试、环境状态、任务评分</td></tr><tr><td style="text-align:left;">调度与预算</td><td style="text-align:left;">管理重试、终止和资源</td><td style="text-align:left;">调用次数、时间、执行边界</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Agent 的自主程度是一个连续范围。工程系统经常混合确定性工作流与模型动态决策。参考：<a href="https://www.anthropic.com/research/building-effective-agents" class="external external-link">Building effective agents<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h3"><h3 id="42-工具调用模型提出请求运行时实际执行" data-heading="4.2 工具调用：模型提出请求，运行时实际执行"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>4.2 工具调用：模型提出请求，运行时实际执行<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#42-工具调用模型提出请求运行时实际执行" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>一次典型工具调用包含：</p></div>
+<div class="el-ol"><ol>
+<li>应用向模型提供工具名称、用途和参数定义；</li>
+<li>模型生成结构化调用请求；</li>
+<li>运行时校验并执行对应功能；</li>
+<li>将实际结果返回模型；</li>
+<li>模型继续决策或生成最终结果。</li>
+</ol></div>
+<div class="el-p"><p>例如，模型输出 <code>get_object_pose(object_name=&quot;cup&quot;)</code>，不代表已经获取杯子位置；需要实际感知工具运行并返回结果。</p></div>
+<div class="el-p"><p>这个区别能帮助排查“模型声称做了，但系统没有执行”的问题。接口说明：<a href="https://platform.openai.com/docs/guides/function-calling" class="external external-link">OpenAI 官方 Function calling 文档<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h3"><h3 id="43-rag把外部知识放入当前上下文" data-heading="4.3 RAG：把外部知识放入当前上下文"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>4.3 RAG：把外部知识放入当前上下文<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#43-rag把外部知识放入当前上下文" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>RAG，即检索增强生成，通常包含资料索引、检索、可选重排，以及基于检索结果生成回答。</p></div>
+<div class="el-p"><p>例如，机器人系统先检索某种工具的使用说明，再规划操作步骤。检索到的资料作为当前证据使用，通常不会自动写入模型权重。</p></div>
+<div class="el-p"><p>需要分别评估“是否检索到正确资料”和“是否正确利用资料”。检索命中但生成错误，仍然是系统失败。</p></div>
+<div class="el-p"><p>论文：<a href="https://arxiv.org/abs/2005.11401" class="external external-link">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h3"><h3 id="44-记忆与技能库" data-heading="4.4 记忆与技能库"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>4.4 记忆与技能库<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#44-记忆与技能库" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">类型</th><th style="text-align:left;">保存内容</th><th style="text-align:left;">需要解决的问题</th></tr></thead><tbody><tr><td style="text-align:left;">工作记忆</td><td style="text-align:left;">当前任务进度、已知事实、临时变量</td><td style="text-align:left;">有限上下文与状态更新</td></tr><tr><td style="text-align:left;">情景记忆</td><td style="text-align:left;">过去任务、结果和失败经历</td><td style="text-align:left;">何时检索，是否适用于当前情况</td></tr><tr><td style="text-align:left;">语义记忆</td><td style="text-align:left;">可复用事实、规则和概念</td><td style="text-align:left;">来源、时效和冲突</td></tr><tr><td style="text-align:left;">技能库</td><td style="text-align:left;">可调用程序、策略或操作模板</td><td style="text-align:left;">前置条件、参数与成功验证</td></tr></tbody></table></div></div>
+<div class="el-p"><p>保存经验之后，还需要检索、筛选和应用。记忆库规模增加，并不自动等于能力提高。</p></div>
+<div class="el-p"><p>相关工作：<a href="https://arxiv.org/abs/2303.11366" class="external external-link">Reflexion<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>、<a href="https://arxiv.org/abs/2305.16291" class="external external-link">Voyager<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h3"><h3 id="45-mcp-与-agent-框架" data-heading="4.5 MCP 与 Agent 框架"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>4.5 MCP 与 Agent 框架<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#45-mcp-与-agent-框架" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><strong>MCP，Model Context Protocol</strong>，是连接 AI 应用与外部系统的开放协议。它帮助标准化工具、数据等能力的接入，但不会自动完成规划、验证或能力学习。<a href="https://modelcontextprotocol.io/" class="external external-link">MCP 官方介绍<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-p"><p><strong>Agent 框架</strong>通常提供状态、执行图、持久化和调度等基础设施。例如，LangGraph 支持将确定性步骤与模型驱动步骤组织在同一执行图中。<a href="https://docs.langchain.com/oss/python/langgraph/overview" class="external external-link">LangGraph 官方文档<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-p"><p>先理解工具调用循环，再学习框架，会更容易定位错误。</p></div>
+<div class="el-h2"><h2 id="五常见-agent-技术路线" data-heading="五、常见 Agent 技术路线"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>五、常见 Agent 技术路线<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#五常见-agent-技术路线" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-h3"><h3 id="51-react结合推理行动与观测" data-heading="5.1 ReAct：结合推理、行动与观测"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>5.1 ReAct：结合推理、行动与观测<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#51-react结合推理行动与观测" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-div"><div class="callout figure" data-callout="figure"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">Figure</div></div><div class="callout-content">
+<p><span class="internal-embed media-embed image-embed is-loaded" src="附件/大模型与Agent基础-图03-ReAct推理与行动闭环.png" alt="附件/大模型与Agent基础-图03-ReAct推理与行动闭环.png"><img src="../../../附件/大模型与agent基础-图03-react推理与行动闭环.png" alt="附件/大模型与Agent基础-图03-ReAct推理与行动闭环.png"/></span></p>
+<p>图 2：ReAct 官方项目图，展示推理与环境行动结合的示例。<a href="https://react-lm.github.io/" class="external external-link">项目与图源<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p>
+</div></div></div>
+<div class="el-p"><p>ReAct 的核心是让模型在任务过程中结合推理与行动，根据工具或环境返回的信息继续推进。</p></div>
+<div class="el-p"><p>例如：提出检索请求 → 阅读实际结果 → 发现缺少条件 → 再次检索或执行 → 给出有证据支持的结论。</p></div>
+<div class="el-p"><p>它帮助建立 Agent 的闭环思维，而不是只依赖一次生成。实际系统可以使用结构化状态和行动记录，无须把所有内部过程展示给最终用户。</p></div>
+<div class="el-p"><p>论文：<a href="https://arxiv.org/abs/2210.03629" class="external external-link">ReAct: Synergizing Reasoning and Acting in Language Models<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h3"><h3 id="52-计划执行验证" data-heading="5.2 计划—执行—验证"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>5.2 计划—执行—验证<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#52-计划执行验证" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>规划器提出阶段目标，执行器调用工具，验证器检查结果，并在必要时修订计划。</p></div>
+<div class="el-p"><p>计划应根据实际反馈更新。例如，抓取失败后，应重新感知和定位，不能仅因为计划里写了“已抓取”，就继续执行放置。</p></div>
+<div class="el-h3"><h3 id="53-推理时搜索与多候选选择" data-heading="5.3 推理时搜索与多候选选择"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>5.3 推理时搜索与多候选选择<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#53-推理时搜索与多候选选择" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>可以生成多个候选答案、代码或计划，再通过投票、执行测试、评分器或搜索进行选择。</p></div>
+<div class="el-p"><p>这类方法增加了推理计算，通常不改变底层权重。比较时应固定候选数量、Token、工具调用或时间预算。</p></div>
+<div class="el-p"><p>基础阅读：<a href="https://arxiv.org/abs/2201.11903" class="external external-link">Chain-of-Thought Prompting<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>、<a href="https://arxiv.org/abs/2203.11171" class="external external-link">Self-Consistency<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。多候选错误可能相关，投票并不保证正确。</p></div>
+<div class="el-h3"><h3 id="54-多-agent-协作" data-heading="5.4 多 Agent 协作"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>5.4 多 Agent 协作<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#54-多-agent-协作" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>可以按研究、执行、评审等职责分工，也可以并行探索独立候选。潜在收益是专业化和并行性，成本是通信、上下文重复、错误传播及更多调用。</p></div>
+<div class="el-p"><p>评测应与相近预算下的单 Agent 比较，并检查独立验证是否真的提供新证据。多个模型一致认可同一个答案，不等同于外部验证。</p></div>
+<div class="el-h3"><h3 id="55-一个最小执行循环" data-heading="5.5 一个最小执行循环"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>5.5 一个最小执行循环<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#55-一个最小执行循环" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>下面是概念伪代码，用于理解运行时职责：</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre class="language-python" data-language="python" data-theme="opal"><code class="language-python" data-language="python" data-theme="opal" style="display:grid;"><span data-line>state <span class="token operator" data-token-type="operator">=</span> initialize_task<span class="token punctuation" data-token-type="punctuation">(</span>goal<span class="token punctuation" data-token-type="punctuation">,</span> allowed_tools<span class="token punctuation" data-token-type="punctuation">,</span> budget<span class="token punctuation" data-token-type="punctuation">)</span></span>
+<span data-line> </span>
+<span data-line><span class="token keyword" data-token-type="keyword">while</span> state<span class="token punctuation" data-token-type="punctuation">.</span>has_budget<span class="token punctuation" data-token-type="punctuation">(</span><span class="token punctuation" data-token-type="punctuation">)</span><span class="token punctuation" data-token-type="punctuation">:</span></span>
+<span data-line>    context <span class="token operator" data-token-type="operator">=</span> build_context<span class="token punctuation" data-token-type="punctuation">(</span>state<span class="token punctuation" data-token-type="punctuation">,</span> retrieved_evidence<span class="token punctuation" data-token-type="punctuation">,</span> relevant_memory<span class="token punctuation" data-token-type="punctuation">)</span></span>
+<span data-line>    decision <span class="token operator" data-token-type="operator">=</span> model<span class="token punctuation" data-token-type="punctuation">.</span>decide<span class="token punctuation" data-token-type="punctuation">(</span>context<span class="token punctuation" data-token-type="punctuation">,</span> tool_schemas<span class="token punctuation" data-token-type="punctuation">)</span></span>
+<span data-line> </span>
+<span data-line>    <span class="token keyword" data-token-type="keyword">if</span> decision<span class="token punctuation" data-token-type="punctuation">.</span>is_final<span class="token punctuation" data-token-type="punctuation">:</span></span>
+<span data-line>        <span class="token keyword" data-token-type="keyword">return</span> verify_and_format<span class="token punctuation" data-token-type="punctuation">(</span>decision<span class="token punctuation" data-token-type="punctuation">,</span> state<span class="token punctuation" data-token-type="punctuation">)</span></span>
+<span data-line> </span>
+<span data-line>    request <span class="token operator" data-token-type="operator">=</span> validate_tool_request<span class="token punctuation" data-token-type="punctuation">(</span>decision<span class="token punctuation" data-token-type="punctuation">,</span> allowed_tools<span class="token punctuation" data-token-type="punctuation">,</span> state<span class="token punctuation" data-token-type="punctuation">)</span></span>
+<span data-line>    result <span class="token operator" data-token-type="operator">=</span> execute_tool<span class="token punctuation" data-token-type="punctuation">(</span>request<span class="token punctuation" data-token-type="punctuation">)</span></span>
+<span data-line>    state<span class="token punctuation" data-token-type="punctuation">.</span>record<span class="token punctuation" data-token-type="punctuation">(</span>request<span class="token punctuation" data-token-type="punctuation">,</span> result<span class="token punctuation" data-token-type="punctuation">)</span></span>
+<span data-line>    state<span class="token punctuation" data-token-type="punctuation">.</span>update_from_actual_observation<span class="token punctuation" data-token-type="punctuation">(</span>result<span class="token punctuation" data-token-type="punctuation">)</span></span>
+<span data-line> </span>
+<span data-line><span class="token keyword" data-token-type="keyword">return</span> report_partial_result_and_failure_reason<span class="token punctuation" data-token-type="punctuation">(</span>state<span class="token punctuation" data-token-type="punctuation">)</span></span></code></pre></figure></div>
+<div class="el-p"><p>运行时需要保留真实执行结果，处理工具失败和终止条件。网页、检索文档和工具结果应作为外部数据处理，不能自行改变系统授权范围。</p></div>
+<div class="el-h2"><h2 id="六rsi-专题什么才是递归自我改进" data-heading="六、RSI 专题：什么才是递归自我改进？"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>六、RSI 专题：什么才是递归自我改进？<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#六rsi-专题什么才是递归自我改进" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-h3"><h3 id="61-从一次改进到改进过程的递归" data-heading="6.1 从一次改进，到改进过程的递归"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>6.1 从一次改进，到改进过程的递归<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#61-从一次改进到改进过程的递归" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>RSI 的讨论范围很宽。本章重点采用系统层视角：系统提出并验证自身修改，被保留的新版本继续参与后续改进；更强的设置还允许改进机制本身发生变化。</p></div>
+<div class="el-p"><p>可以用一个教学公式表示：</p></div>
+<div class="el-p"><p><div class="math math-block is-loaded"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8917em;vertical-align:-0.2083em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.2em;vertical-align:-0.35em;"></span><span class="mord"><span class="mord mathrm">Select</span></span><span class="mord"><span class="delimsizing size1">(</span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">U</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mord"><span class="delimsizing size1">)</span></span></span></span></span></span></div></p></div>
+<div class="el-p"><p>其中：</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><span class="math math-inline is-loaded"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>：当前系统，可能包括模型、提示词、记忆、工具和代码；</li>
+<li><span class="list-bullet"></span><span class="math math-inline is-loaded"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">U</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>：产生候选修改的改进过程；</li>
+<li><span class="list-bullet"></span><span class="math math-inline is-loaded"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>：任务轨迹、测试、奖励等反馈；</li>
+<li><span class="list-bullet"></span><span class="math math-inline is-loaded"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathrm">Select</span></span></span></span></span></span>：根据评价选择保留或回退。</li>
+</ul></div>
+<div class="el-p"><p>如果 <span class="math math-inline is-loaded"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">U</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> 也可以被修改，新版本又改变未来改进的方式，就进入更明确的元层自修改讨论。这个公式只是概念示意，不是所有 RSI 方法的统一算法。</p></div>
+<div class="el-p"><p>近期综述：<a href="https://arxiv.org/abs/2607.07663" class="external external-link">Recursive Self-Improvement in AI: From Bounded Self-Refinement to Autonomous Research Loops<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h3"><h3 id="62-三个判断问题" data-heading="6.2 三个判断问题"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>6.2 三个判断问题<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#62-三个判断问题" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>阅读“自我改进”工作时，先问：</p></div>
+<div class="el-ol"><ol>
+<li><strong>什么发生了变化？</strong> 答案、上下文、代码、权重，还是改进器？</li>
+<li><strong>变化是否被保留？</strong> 新任务或下一轮能否继续使用？</li>
+<li><strong>递归反馈在哪里？</strong> 新系统是否参与生成更好的后续系统？</li>
+</ol></div>
+<div class="el-p"><p>反复修改一个答案可以属于自细化；保存经验可以形成跨任务适应；持续改写自身 Agent 程序，则可能构成系统层递归改进。它们提供的证据不同。</p></div>
+<div class="el-h3"><h3 id="63-理论起点gödel-machine" data-heading="6.3 理论起点：Gödel Machine"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>6.3 理论起点：Gödel Machine<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#63-理论起点gödel-machine" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Gödel Machine 研究自指式自修改：在给定形式化效用、系统描述和公理等假设下，找到有益修改的证明后再改写自身。</p></div>
+<div class="el-p"><p>它提供的是有明确假设的理论框架。现实 Agent 系统往往难以证明一段复杂代码修改必然有益，因此 DGM 等工作采用经验评测选择修改。</p></div>
+<div class="el-p"><p>理论资料：<a href="https://arxiv.org/abs/cs/0309048" class="external external-link">Goedel Machines: Self-Referential Universal Problem Solvers Making Provably Optimal Self-Improvements<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-div"><div class="callout figure" data-callout="figure"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">Figure</div></div><div class="callout-content">
+<p><span class="internal-embed media-embed image-embed is-loaded" src="附件/大模型与Agent基础-图04-RSI改进对象与递归证据闭环.png" alt="附件/大模型与Agent基础-图04-RSI改进对象与递归证据闭环.png"><img src="../../../附件/大模型与agent基础-图04-rsi改进对象与递归证据闭环.png" alt="附件/大模型与Agent基础-图04-RSI改进对象与递归证据闭环.png"/></span></p>
+<p>RSI：改进对象、递归机制与证据闭环。</p>
+</div></div></div>
+<div class="el-h2"><h2 id="七目前-rsi-及其相邻技术的七条路线" data-heading="七、目前 RSI 及其相邻技术的七条路线"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>七、目前 RSI 及其相邻技术的七条路线<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#七目前-rsi-及其相邻技术的七条路线" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-h3"><h3 id="路线一输出级自细化先批评再修改" data-heading="路线一：输出级自细化——先批评，再修改"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>路线一：输出级自细化——先批评，再修改<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#路线一输出级自细化先批评再修改" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>代表：<strong>Self-Refine</strong>。</p></div>
+<div class="el-p"><p>模型生成初稿、提出反馈，再根据反馈修订。原始方法不需要额外参数训练。</p></div>
+<div class="el-p"><p>它适合学习最基本的“生成—反馈—修订”闭环，但一次答案改善不会自动变成跨任务的永久能力。反馈也可能重复原有错误，需要任务验证。</p></div>
+<div class="el-p"><p>论文：<a href="https://arxiv.org/abs/2303.17651" class="external external-link">Self-Refine: Iterative Refinement with Self-Feedback<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h3"><h3 id="路线二记忆与技能积累把经验留下来" data-heading="路线二：记忆与技能积累——把经验留下来"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>路线二：记忆与技能积累——把经验留下来<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#路线二记忆与技能积累把经验留下来" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>代表：<strong>Reflexion、Voyager</strong>。</p></div>
+<div class="el-p"><p>Reflexion 将任务反馈转成语言反思，保存在情景记忆中影响后续尝试，其核心机制不更新模型权重。Voyager 在 Minecraft 中积累可复用的代码技能，连接自动课程、反馈与技能库。</p></div>
+<div class="el-p"><p>这条路线的关键问题是：经验是否正确、能否被适时检索、是否能够迁移，以及失败经验是否会误导新任务。</p></div>
+<div class="el-p"><p>论文：<a href="https://arxiv.org/abs/2303.11366" class="external external-link">Reflexion<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> | <a href="https://arxiv.org/abs/2305.16291" class="external external-link">Voyager<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h3"><h3 id="路线三提示词与工作流优化优化模型外部配置" data-heading="路线三：提示词与工作流优化——优化模型外部配置"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>路线三：提示词与工作流优化——优化模型外部配置<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#路线三提示词与工作流优化优化模型外部配置" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>代表：<strong>GEPA、ADAS</strong>。</p></div>
+<div class="el-p"><p>GEPA 根据执行轨迹与文字反馈诊断问题，提出和测试提示词修改，并组合互补经验。ADAS 将 Agent 设计视为搜索对象，通过代码表达并生成新的 Agent 结构。</p></div>
+<div class="el-p"><p>这类方法可以固定底层模型，通过修改配置、调用顺序、工具使用方式等改善表现。论文标题中的优于某种 RL 方法，需放回其任务、预算和基线设置理解。</p></div>
+<div class="el-p"><p>论文：<a href="https://arxiv.org/abs/2507.19457" class="external external-link">GEPA<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> | <a href="https://arxiv.org/abs/2408.08435" class="external external-link">Automated Design of Agentic Systems<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h3"><h3 id="路线四程序演化与算法发现生成可验证的候选程序" data-heading="路线四：程序演化与算法发现——生成可验证的候选程序"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>路线四：程序演化与算法发现——生成可验证的候选程序<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#路线四程序演化与算法发现生成可验证的候选程序" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>代表：<strong>AlphaEvolve</strong>。</p></div>
+<div class="el-p"><p>系统提出程序修改，通过执行和可计算评价筛选，再基于已有候选继续搜索。可执行反馈为程序搜索提供了比单纯语言自评更直接的检验信号。</p></div>
+<div class="el-p"><p>这里要检查优化对象：如果只是持续改进一个外部算法，属于自动算法发现；如果新算法进一步改进了系统自身的研究或搜索能力，才形成更直接的 RSI 联系。</p></div>
+<div class="el-p"><p>论文：<a href="https://arxiv.org/abs/2506.13131" class="external external-link">AlphaEvolve: A coding agent for scientific and algorithmic discovery<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h3"><h3 id="路线五agent-自身代码修改让系统改写自己" data-heading="路线五：Agent 自身代码修改——让系统改写自己"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>路线五：Agent 自身代码修改——让系统改写自己<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#路线五agent-自身代码修改让系统改写自己" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>代表：<strong>Darwin Gödel Machine，DGM</strong>。</p></div>
+<div class="el-p"><p>Agent 读取并修改自身程序，形成新版本；运行任务评测后，将有效或有探索价值的候选纳入归档，再从归档继续产生后代。</p></div>
+<div class="el-p"><p>改进可能涉及文件编辑工具、上下文管理、验证步骤或问题求解流程。底层大模型可以保持不变，变化主要发生在 Agent 的外围程序层。</p></div>
+<div class="el-p"><p>论文：<a href="https://arxiv.org/abs/2505.22954" class="external external-link">Darwin Godel Machine<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h3"><h3 id="路线六合成数据自博弈与权重更新把改进写入参数" data-heading="路线六：合成数据、自博弈与权重更新——把改进写入参数"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>路线六：合成数据、自博弈与权重更新——把改进写入参数<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#路线六合成数据自博弈与权重更新把改进写入参数" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>代表：<strong>STaR、Absolute Zero、SEAL</strong>。</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">工作</th><th style="text-align:left;">如何形成学习信号</th><th style="text-align:left;">需要理解的边界</th></tr></thead><tbody><tr><td style="text-align:left;">STaR</td><td style="text-align:left;">生成推理过程，利用正确答案筛选或辅助构造，再微调</td><td style="text-align:left;">使用正确答案等监督，不是凭空生成可靠真值</td></tr><tr><td style="text-align:left;">Absolute Zero</td><td style="text-align:left;">提出与解答代码推理任务，利用执行器验证并进行 RL</td><td style="text-align:left;">“Zero Data”需按其后训练设置理解，仍依赖预训练能力、执行环境和验证设计</td></tr><tr><td style="text-align:left;">SEAL</td><td style="text-align:left;">生成微调数据及更新指令，执行参数更新，以更新后表现训练自编辑策略</td><td style="text-align:left;">自编辑文本需要通过实际训练才转化为参数变化</td></tr></tbody></table></div></div>
+<div class="el-p"><p>这类方法可能形成持续学习或自训练循环，但是否构成更强 RSI，还要看改进机制是否被改进、效果能否持续及迁移。</p></div>
+<div class="el-p"><p>论文：<a href="https://arxiv.org/abs/2203.14465" class="external external-link">STaR<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> | <a href="https://arxiv.org/abs/2505.03335" class="external external-link">Absolute Zero<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> | <a href="https://arxiv.org/abs/2506.10943" class="external external-link">SEAL<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h3"><h3 id="路线七元改进与自动研究循环改进如何改进" data-heading="路线七：元改进与自动研究循环——改进“如何改进”"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>路线七：元改进与自动研究循环——改进“如何改进”<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#路线七元改进与自动研究循环改进如何改进" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>代表：<strong>Hyperagents、AIDE²</strong>，以及作为相关基础设施的自动研究系统。</p></div>
+<div class="el-p"><p>Hyperagents 直接让任务求解组件和元改进组件进入同一个可编辑程序。AIDE² 研究改写研究 Agent 的外围代码，以提高它执行 AI 研发任务的效率。</p></div>
+<div class="el-p"><p>The AI Scientist、autoresearch 等工作提供自动提出实验、执行和分析的参考。是否达到 RSI，要继续检查：它们优化的是外部研究对象，还是产生后续研究的 Agent 本身。</p></div>
+<div class="el-p"><p>资料：<a href="https://arxiv.org/abs/2603.19461" class="external external-link">Hyperagents<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> | <a href="https://arxiv.org/abs/2609.26457" class="external external-link">AIDE²<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> | <a href="https://arxiv.org/abs/2408.06292" class="external external-link">The AI Scientist<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> | <a href="https://github.com/karpathy/autoresearch" class="external external-link">autoresearch 官方仓库<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h2"><h2 id="八rsi-代表案例详解" data-heading="八、RSI 代表案例详解"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>八、RSI 代表案例详解<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#八rsi-代表案例详解" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-h3"><h3 id="81-dgm自修改与开放式归档" data-heading="8.1 DGM：自修改与开放式归档"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>8.1 DGM：自修改与开放式归档<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#81-dgm自修改与开放式归档" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-div"><div class="callout figure" data-callout="figure"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">Figure</div></div><div class="callout-content">
+<p><span class="internal-embed media-embed image-embed is-loaded" src="附件/大模型与Agent基础-图05-DGM自修改与开放式归档.png" alt="附件/大模型与Agent基础-图05-DGM自修改与开放式归档.png"><img src="../../../附件/大模型与agent基础-图05-dgm自修改与开放式归档.png" alt="附件/大模型与Agent基础-图05-DGM自修改与开放式归档.png"/></span></p>
+<p>图 3：DGM 官方概念图，展示自修改、评测与 Agent 归档。<a href="https://sakana.ai/dgm/" class="external external-link">官方介绍与图源<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p>
+</div></div></div>
+<div class="el-p"><p>DGM 的学习重点是：</p></div>
+<div class="el-ol"><ol>
+<li>系统维护多个 Agent 版本，而不是只有一个当前答案；</li>
+<li>从已有版本选择起点，生成自身代码修改；</li>
+<li>通过编程任务评测新版本；</li>
+<li>使用归档保留探索路径和中间“踏脚石”；</li>
+<li>后续改进建立在已有版本上。</li>
+</ol></div>
+<div class="el-p"><p>这种机制可能发现短期表现一般、但有利于产生后续改进的版本。它用经验评测替代了理论 Gödel Machine 中难以实际获得的有益性证明。</p></div>
+<div class="el-p"><p>论文与代码：<a href="https://arxiv.org/abs/2505.22954" class="external external-link">论文<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> | <a href="https://github.com/jennyzzt/dgm" class="external external-link">官方代码<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h3"><h3 id="82-hyperagents任务-agent-与元-agent-一起可编辑" data-heading="8.2 Hyperagents：任务 Agent 与元 Agent 一起可编辑"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>8.2 Hyperagents：任务 Agent 与元 Agent 一起可编辑<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#82-hyperagents任务-agent-与元-agent-一起可编辑" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-div"><div class="callout figure" data-callout="figure"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">Figure</div></div><div class="callout-content">
+<p><span class="internal-embed media-embed image-embed is-loaded" src="附件/大模型与Agent基础-图06-Hyperagents对比DGM.png" alt="附件/大模型与Agent基础-图06-Hyperagents对比DGM.png"><img src="../../../附件/大模型与agent基础-图06-hyperagents对比dgm.png" alt="附件/大模型与Agent基础-图06-Hyperagents对比DGM.png"/></span></p>
+<p>图 4：Hyperagents 论文 Figure 1，比较原始 DGM 与 DGM-Hyperagents。<a href="https://arxiv.org/abs/2603.19461" class="external external-link">论文图源<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p>
+</div></div></div>
+<div class="el-p"><p>Hyperagents 将两类职责放入同一个可修改程序：</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>任务组件：</strong> 解决当前领域任务；</li>
+<li><span class="list-bullet"></span><strong>元组件：</strong> 提出对任务组件及元组件本身的修改。</li>
+</ul></div>
+<div class="el-p"><p>其关键问题是：编程表现变好，是否必然意味着系统更擅长改进非编程任务？作者通过可编辑的元层机制扩展这一联系，并报告了编程、论文评估、机器人奖励设计等实验。</p></div>
+<div class="el-p"><p>对具身方向而言，机器人奖励设计案例展示了 RSI 与机器人学习的一个接口；它评估的是奖励设计与相应训练结果，不能直接解释成真实机器人已经能够无限自主升级。</p></div>
+<div class="el-p"><p>论文与代码：<a href="https://arxiv.org/abs/2603.19461" class="external external-link">论文<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> | <a href="https://github.com/facebookresearch/Hyperagents" class="external external-link">官方代码<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h3"><h3 id="83-seal让模型学习产生有用的自编辑指令" data-heading="8.3 SEAL：让模型学习产生有用的自编辑指令"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>8.3 SEAL：让模型学习产生有用的自编辑指令<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#83-seal让模型学习产生有用的自编辑指令" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-div"><div class="callout figure" data-callout="figure"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">Figure</div></div><div class="callout-content">
+<p><span class="internal-embed media-embed image-embed is-loaded" src="附件/大模型与Agent基础-图07-SEAL少样本自编辑流程.png" alt="附件/大模型与Agent基础-图07-SEAL少样本自编辑流程.png"><img src="../../../附件/大模型与agent基础-图07-seal少样本自编辑流程.png" alt="附件/大模型与Agent基础-图07-SEAL少样本自编辑流程.png"/></span></p>
+<p>图 5：SEAL 论文 Figure 3，展示少样本任务、自编辑指令、实际训练适配与留出测试。<a href="https://arxiv.org/abs/2506.10943" class="external external-link">论文图源<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p>
+</div></div></div>
+<div class="el-p"><p>SEAL 包含内外两层：</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>内层：</strong> 根据生成的数据、增强方式和优化设置，实际更新模型；</li>
+<li><span class="list-bullet"></span><strong>外层：</strong> 根据更新后的下游表现，训练模型产生更有效的自编辑指令。</li>
+</ul></div>
+<div class="el-p"><p>它把“怎样组织训练数据、怎样配置更新”也变成可学习对象。论文同时研究了连续编辑后的遗忘，说明持续更新还需要处理旧能力保持问题。</p></div>
+<div class="el-p"><p>论文：<a href="https://arxiv.org/abs/2506.10943" class="external external-link">Self-Adapting Language Models<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h3"><h3 id="84-aide递归改进研究-agent-的研究效率" data-heading="8.4 AIDE²：递归改进研究 Agent 的研究效率"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>8.4 AIDE²：递归改进研究 Agent 的研究效率<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#84-aide递归改进研究-agent-的研究效率" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>2026 年 9 月公开的 AIDE² 将研究 Agent 的外围程序作为优化对象：</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>内层 Agent 在一定预算下完成 AI 研发优化任务；</li>
+<li><span class="list-bullet"></span>外层提出对该 Agent 代码的修改；</li>
+<li><span class="list-bullet"></span>通过 Agent 不直接观察的评测信息比较版本；</li>
+<li><span class="list-bullet"></span>接受有效修改后，新版本成为下一轮修改对象。</li>
+</ul></div>
+<div class="el-p"><p>作者报告了多轮改进及对留出研发任务的迁移。其意义在于直接测量研究过程能否被递归改善，而不是只看一个程序最终得分。</p></div>
+<div class="el-p"><p>这是截至检索日可阅读的近期预印本证据，研究对象主要是 Agent 的 harness，即组织搜索、上下文和验证的外围代码，并非证明基础模型权重在无界持续增长。</p></div>
+<div class="el-p"><p>论文：<a href="https://arxiv.org/abs/2609.26457" class="external external-link">Recursive self-improvement of AI research agents<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h3"><h3 id="85-进一步理解当前任务得分与未来改进潜力可能不同" data-heading="8.5 进一步理解：当前任务得分与未来改进潜力可能不同"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>8.5 进一步理解：当前任务得分与未来改进潜力可能不同<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#85-进一步理解当前任务得分与未来改进潜力可能不同" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Huxley-Gödel Machine 提出了 <strong>Metaproductivity–Performance Mismatch</strong>：一个 Agent 当前编程得分高，不一定意味着它能产生质量更高的后续改进。</p></div>
+<div class="el-p"><p>这提醒我们，RSI 评测除了记录当前性能，还应考察后代版本质量、相同预算下的改进效率和跨轮积累。</p></div>
+<div class="el-p"><p>论文：<a href="https://arxiv.org/abs/2510.21614" class="external external-link">Huxley-Gödel Machine<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h2"><h2 id="九怎样判断自我改进是否成立" data-heading="九、怎样判断“自我改进”是否成立？"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>九、怎样判断“自我改进”是否成立？<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#九怎样判断自我改进是否成立" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-h3"><h3 id="91-六个核心检查项" data-heading="9.1 六个核心检查项"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>9.1 六个核心检查项<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#91-六个核心检查项" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">检查项</th><th style="text-align:left;">应记录的证据</th><th style="text-align:left;">容易混淆的情况</th></tr></thead><tbody><tr><td style="text-align:left;">修改对象</td><td style="text-align:left;">提示词、代码、参数等的版本差异</td><td style="text-align:left;">实际只是增加历史内容</td></tr><tr><td style="text-align:left;">反馈来源</td><td style="text-align:left;">测试、执行、人工反馈或模型评分</td><td style="text-align:left;">把模型自我赞同当成正确性</td></tr><tr><td style="text-align:left;">计算预算</td><td style="text-align:left;">Token、工具调用、时间、训练计算</td><td style="text-align:left;">多花预算带来的提升被计为算法提升</td></tr><tr><td style="text-align:left;">泛化</td><td style="text-align:left;">新任务、新数据、留出领域表现</td><td style="text-align:left;">反复选择同一个评测集上的最佳版本</td></tr><tr><td style="text-align:left;">递归作用</td><td style="text-align:left;">新版本如何参与后续改进</td><td style="text-align:left;">每轮仍由固定且不变的外部改进器完成</td></tr><tr><td style="text-align:left;">能力保持</td><td style="text-align:left;">旧任务、原有能力与失败率</td><td style="text-align:left;">新任务提高但旧能力严重下降</td></tr></tbody></table></div></div>
+<div class="el-h3"><h3 id="92-区分开发选择与最终测试" data-heading="9.2 区分开发、选择与最终测试"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>9.2 区分开发、选择与最终测试<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#92-区分开发选择与最终测试" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>建议至少分开：</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>开发任务：</strong> 允许 Agent 读取轨迹、分析错误并提出修改；</li>
+<li><span class="list-bullet"></span><strong>选择任务：</strong> 比较候选，决定保留哪个版本；</li>
+<li><span class="list-bullet"></span><strong>最终测试任务：</strong> 用于评价泛化，避免参与多轮选择。</li>
+</ul></div>
+<div class="el-p"><p>即使模型看不到评测答案，如果长期反复根据同一组分数选择，也可能逐渐适配该评测集。</p></div>
+<div class="el-h3"><h3 id="93-外部验证也有适用范围" data-heading="9.3 外部验证也有适用范围"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>9.3 外部验证也有适用范围<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#93-外部验证也有适用范围" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">反馈类型</th><th style="text-align:left;">主要优势</th><th style="text-align:left;">仍需检查什么</th></tr></thead><tbody><tr><td style="text-align:left;">形式化验证</td><td style="text-align:left;">对明确形式化命题提供严格判断</td><td style="text-align:left;">命题和假设是否覆盖真实目标</td></tr><tr><td style="text-align:left;">程序执行与测试</td><td style="text-align:left;">可检查具体行为和结果</td><td style="text-align:left;">测试覆盖、环境及边界条件</td></tr><tr><td style="text-align:left;">仿真或环境回报</td><td style="text-align:left;">可评价交互任务</td><td style="text-align:left;">奖励是否存在捷径，仿真能否迁移</td></tr><tr><td style="text-align:left;">人类评价</td><td style="text-align:left;">能表达复杂目标和偏好</td><td style="text-align:left;">一致性、成本和盲评设计</td></tr><tr><td style="text-align:left;">模型评分</td><td style="text-align:left;">易扩展，可提供文字反馈</td><td style="text-align:left;">偏差、同源错误及评分可被利用的问题</td></tr></tbody></table></div></div>
+<div class="el-p"><p>评价信号应与任务匹配。RSI 中让评价器也持续变化时，应保留独立外部测试，避免系统逐渐只优化自己的评分习惯。</p></div>
+<div class="el-p"><p>相关综述：<a href="https://arxiv.org/abs/2607.07663" class="external external-link">RSI：从有界自细化到自主研究循环<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h3"><h3 id="94-当前证据支持到哪一步" data-heading="9.4 当前证据支持到哪一步？"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>9.4 当前证据支持到哪一步？<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#94-当前证据支持到哪一步" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>已公开工作在特定任务、预算和环境中展示了提示词演化、代码自修改、参数适配或多轮研究效率提升。</p></div>
+<div class="el-p"><p>从这些有限实验推导“无限持续提升”“自动解决所有领域”或“必然出现智能爆炸”，超出了这些实验本身能支持的结论。实际研究仍需要测量长期收益、反馈可靠性、计算成本和跨领域迁移。</p></div>
+<div class="el-h2"><h2 id="十大模型agent世界模型与具身智能如何连接" data-heading="十、大模型、Agent、世界模型与具身智能如何连接？"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>十、大模型、Agent、世界模型与具身智能如何连接？<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#十大模型agent世界模型与具身智能如何连接" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-h3"><h3 id="101-一种常见的分层设计" data-heading="10.1 一种常见的分层设计"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>10.1 一种常见的分层设计<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#101-一种常见的分层设计" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">层次</th><th style="text-align:left;">主要职责</th><th style="text-align:left;">例子</th></tr></thead><tbody><tr><td style="text-align:left;">任务与语义层</td><td style="text-align:left;">理解指令、分解任务、选择技能</td><td style="text-align:left;">“先找到杯子，再抓取并放置”</td></tr><tr><td style="text-align:left;">感知与状态层</td><td style="text-align:left;">提供物体、空间及机器人状态</td><td style="text-align:left;">位置、姿态、可达性、接触信息</td></tr><tr><td style="text-align:left;">预测与规划层</td><td style="text-align:left;">比较动作后果、规划路径或子目标</td><td style="text-align:left;">世界模型、运动规划器、MPC</td></tr><tr><td style="text-align:left;">技能或策略层</td><td style="text-align:left;">生成具体动作</td><td style="text-align:left;">抓取策略、导航策略、VLA</td></tr><tr><td style="text-align:left;">控制与执行层</td><td style="text-align:left;">将动作转换为实际控制并接收反馈</td><td style="text-align:left;">位置、速度、力等控制接口</td></tr></tbody></table></div></div>
+<div class="el-p"><p>这是理解系统职责的例子，并非所有具身模型都采用严格分层结构。部分 VLA 直接生成动作，部分系统则通过 LLM 调用已有技能。</p></div>
+<div class="el-p"><p>阅读入口：<a href="https://arxiv.org/abs/2204.01691" class="external external-link">SayCan<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> | <a href="https://arxiv.org/abs/2209.07753" class="external external-link">Code as Policies<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h3"><h3 id="102-语言计划需要与可执行能力对接" data-heading="10.2 语言计划需要与可执行能力对接"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>10.2 语言计划需要与可执行能力对接<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#102-语言计划需要与可执行能力对接" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>“拿起杯子”是一条语义指令，实际执行还需要解决目标定位、抓取可行性、碰撞、控制频率和失败检测。</p></div>
+<div class="el-p"><p>语言模型的计划应连接真实技能接口，并根据实际观测更新状态。例如，夹爪闭合并不必然意味着杯子已经抓稳。</p></div>
+<div class="el-h3"><h3 id="103-rsi-在具身方向可以从哪里入手" data-heading="10.3 RSI 在具身方向可以从哪里入手？"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>10.3 RSI 在具身方向可以从哪里入手？<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#103-rsi-在具身方向可以从哪里入手" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>以下是基于前述机制整理的实践方向，不是所有方向都已被同一系统验证：</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">改进对象</th><th style="text-align:left;">可研究的闭环</th><th style="text-align:left;">评价依据</th></tr></thead><tbody><tr><td style="text-align:left;">技能选择与恢复流程</td><td style="text-align:left;">分析失败轨迹，修改技能调用或重试规则</td><td style="text-align:left;">留出场景成功率、完成时间</td></tr><tr><td style="text-align:left;">奖励设计</td><td style="text-align:left;">生成奖励函数，训练策略并评价</td><td style="text-align:left;">实际任务指标与奖励捷径检查</td></tr><tr><td style="text-align:left;">数据课程</td><td style="text-align:left;">选择需要补充的状态、任务和示范</td><td style="text-align:left;">泛化、数据效率和覆盖范围</td></tr><tr><td style="text-align:left;">世界模型与规划配置</td><td style="text-align:left;">调整预测时域、评分和候选搜索</td><td style="text-align:left;">动作预测与闭环任务表现</td></tr><tr><td style="text-align:left;">策略后训练流程</td><td style="text-align:left;">选择数据、更新设置和验证方式</td><td style="text-align:left;">新任务表现与旧能力保持</td></tr></tbody></table></div></div>
+<div class="el-p"><p>机器人反馈获取成本较高，接触与长程任务也更难自动评分。入门可先在仿真中比较候选，再用独立任务验证，并保留清楚的版本与回退路径。</p></div>
+<div class="el-p"><p>Hyperagents 中的机器人奖励设计提供了一个已公开的预印本案例：<a href="https://arxiv.org/abs/2603.19461" class="external external-link">论文相关实验<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h2"><h2 id="十一推荐入门实验与评测" data-heading="十一、推荐入门实验与评测"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>十一、推荐入门实验与评测<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#十一推荐入门实验与评测" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-h3"><h3 id="实验-a搭建一个可验证的工具-agent" data-heading="实验 A：搭建一个可验证的工具 Agent"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>实验 A：搭建一个可验证的工具 Agent<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#实验-a搭建一个可验证的工具-agent" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>选择一个简单任务，例如读取本地表格、计算统计值并返回带来源的结果。</p></div>
+<div class="el-p"><p>建议步骤：</p></div>
+<div class="el-ol"><ol>
+<li>定义目标、工具、参数和终止条件；</li>
+<li>保存模型请求、工具调用和实际返回结果；</li>
+<li>加入参数检查、工具失败处理和预算限制；</li>
+<li>用固定任务集评测成功率、错误类型和调用成本；</li>
+<li>与直接回答、固定工作流比较。</li>
+</ol></div>
+<div class="el-p"><p>学习入口：<a href="https://huggingface.co/learn/agents-course" class="external external-link">Hugging Face Agents Course<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>。</p></div>
+<div class="el-h3"><h3 id="实验-b比较三种改进机制" data-heading="实验 B：比较三种“改进”机制"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>实验 B：比较三种“改进”机制<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#实验-b比较三种改进机制" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>固定底层模型与总调用预算，比较：</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">设置</th><th style="text-align:left;">是否保留跨任务经验</th><th style="text-align:left;">改变什么</th></tr></thead><tbody><tr><td style="text-align:left;">直接求解</td><td style="text-align:left;">否</td><td style="text-align:left;">无额外改进过程</td></tr><tr><td style="text-align:left;">反馈后重试</td><td style="text-align:left;">通常不保留</td><td style="text-align:left;">当前输出</td></tr><tr><td style="text-align:left;">带检索记忆的重试</td><td style="text-align:left;">是</td><td style="text-align:left;">外部记忆与上下文</td></tr></tbody></table></div></div>
+<div class="el-p"><p>在新任务上评测，观察“当前任务重试有效”和“经验能够迁移”是否同时成立。</p></div>
+<div class="el-h3"><h3 id="实验-c构建受限的-agent-改进循环" data-heading="实验 C：构建受限的 Agent 改进循环"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>实验 C：构建受限的 Agent 改进循环<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#实验-c构建受限的-agent-改进循环" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>先允许修改一个提示词、一个工具包装函数或一个小型执行流程。评价器和最终测试集独立保存。</p></div>
+<div class="el-p"><p>流程：记录轨迹 → 提出候选修改 → 在开发与选择任务上运行 → 保存版本差异和成本 → 保留有效候选 → 在独立任务上测试。</p></div>
+<div class="el-p"><p>伪代码：</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre class="language-python" data-language="python" data-theme="opal"><code class="language-python" data-language="python" data-theme="opal" style="display:grid;"><span data-line>archive <span class="token operator" data-token-type="operator">=</span> <span class="token punctuation" data-token-type="punctuation">[</span>initial_agent<span class="token punctuation" data-token-type="punctuation">]</span></span>
+<span data-line> </span>
+<span data-line><span class="token keyword" data-token-type="keyword">for</span> round_id <span class="token keyword" data-token-type="keyword">in</span> <span class="token builtin" data-token-type="function">range</span><span class="token punctuation" data-token-type="punctuation">(</span>max_rounds<span class="token punctuation" data-token-type="punctuation">)</span><span class="token punctuation" data-token-type="punctuation">:</span></span>
+<span data-line>    parent <span class="token operator" data-token-type="operator">=</span> select_parent<span class="token punctuation" data-token-type="punctuation">(</span>archive<span class="token punctuation" data-token-type="punctuation">)</span></span>
+<span data-line>    candidate <span class="token operator" data-token-type="operator">=</span> propose_allowed_change<span class="token punctuation" data-token-type="punctuation">(</span>parent<span class="token punctuation" data-token-type="punctuation">,</span> development_feedback<span class="token punctuation" data-token-type="punctuation">)</span></span>
+<span data-line>    result <span class="token operator" data-token-type="operator">=</span> evaluate<span class="token punctuation" data-token-type="punctuation">(</span>candidate<span class="token punctuation" data-token-type="punctuation">,</span> selection_tasks<span class="token punctuation" data-token-type="punctuation">,</span> fixed_budget<span class="token punctuation" data-token-type="punctuation">)</span></span>
+<span data-line>    record_version_change_and_cost<span class="token punctuation" data-token-type="punctuation">(</span>parent<span class="token punctuation" data-token-type="punctuation">,</span> candidate<span class="token punctuation" data-token-type="punctuation">,</span> result<span class="token punctuation" data-token-type="punctuation">)</span></span>
+<span data-line>    archive <span class="token operator" data-token-type="operator">=</span> update_archive<span class="token punctuation" data-token-type="punctuation">(</span>archive<span class="token punctuation" data-token-type="punctuation">,</span> candidate<span class="token punctuation" data-token-type="punctuation">,</span> result<span class="token punctuation" data-token-type="punctuation">)</span></span>
+<span data-line> </span>
+<span data-line>chosen_agent <span class="token operator" data-token-type="operator">=</span> select_final_agent<span class="token punctuation" data-token-type="punctuation">(</span>archive<span class="token punctuation" data-token-type="punctuation">)</span></span>
+<span data-line>final_result <span class="token operator" data-token-type="operator">=</span> evaluate_once<span class="token punctuation" data-token-type="punctuation">(</span>chosen_agent<span class="token punctuation" data-token-type="punctuation">,</span> held_out_test_tasks<span class="token punctuation" data-token-type="punctuation">)</span></span></code></pre></figure></div>
+<div class="el-p"><p>该实验能够研究系统级改进。要声称递归机制有效，还应分析改进后的版本是否真正提高了后续候选生成能力，并与固定改进器等基线比较。</p></div>
+<div class="el-h3"><h3 id="实验-d连接具身仿真" data-heading="实验 D：连接具身仿真"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>实验 D：连接具身仿真<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#实验-d连接具身仿真" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>选择一个小型操作或导航任务，让 Agent 选择有限技能或提出奖励函数候选。记录任务状态、调用轨迹、奖励与最终完成情况，并在不同初始状态测试。</p></div>
+<div class="el-p"><p>建议先优化一个对象，避免同时改变模型、提示词、技能、仿真和评价标准，导致无法解释收益来源。</p></div>
+<div class="el-h3"><h3 id="常见-agent-benchmark" data-heading="常见 Agent benchmark"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>常见 Agent benchmark<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#常见-agent-benchmark" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">Benchmark</th><th style="text-align:left;">主要任务</th><th style="text-align:left;">需要注意的协议</th></tr></thead><tbody><tr><td style="text-align:left;"><a href="https://www.swebench.com/" class="external external-link">SWE-bench<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:left;">修复真实软件仓库问题</td><td style="text-align:left;">版本、测试环境、预算及数据泄漏</td></tr><tr><td style="text-align:left;"><a href="https://webarena.dev/" class="external external-link">WebArena<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:left;">网站中的交互任务</td><td style="text-align:left;">初始状态、成功判定与行动预算</td></tr><tr><td style="text-align:left;"><a href="https://os-world.github.io/" class="external external-link">OSWorld<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:left;">真实计算机环境中的多模态任务</td><td style="text-align:left;">操作环境、工具接口、时间与步骤限制</td></tr></tbody></table></div></div>
+<div class="el-p"><p>这些 benchmark 测量的是相应任务能力。用于 RSI 时，还需额外记录版本链、选择过程、累计成本及未参与选择的测试表现。</p></div>
+<div class="el-h2"><h2 id="十二学习路线与论文清单" data-heading="十二、学习路线与论文清单"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>十二、学习路线与论文清单<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#十二学习路线与论文清单" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-h3"><h3 id="121-推荐学习顺序" data-heading="12.1 推荐学习顺序"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>12.1 推荐学习顺序<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#121-推荐学习顺序" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">阶段</th><th style="text-align:left;">学习内容</th><th style="text-align:left;">推荐资料</th></tr></thead><tbody><tr><td style="text-align:left;">第一阶段</td><td style="text-align:left;">Token、Transformer、自回归生成</td><td style="text-align:left;"><a href="https://huggingface.co/learn/llm-course" class="external external-link">Hugging Face LLM Course<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td></tr><tr><td style="text-align:left;">第二阶段</td><td style="text-align:left;">数据、训练、评测与后训练</td><td style="text-align:left;"><a href="https://cs336.stanford.edu/" class="external external-link">Stanford CS336<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td></tr><tr><td style="text-align:left;">第三阶段</td><td style="text-align:left;">工具调用、RAG、状态与记忆</td><td style="text-align:left;"><a href="https://huggingface.co/learn/agents-course" class="external external-link">Agents Course<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>、<a href="https://platform.openai.com/docs/guides/function-calling" class="external external-link">工具调用文档<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td></tr><tr><td style="text-align:left;">第四阶段</td><td style="text-align:left;">ReAct、反思和技能积累</td><td style="text-align:left;"><a href="https://arxiv.org/abs/2210.03629" class="external external-link">ReAct<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>、<a href="https://arxiv.org/abs/2303.11366" class="external external-link">Reflexion<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>、<a href="https://arxiv.org/abs/2305.16291" class="external external-link">Voyager<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td></tr><tr><td style="text-align:left;">第五阶段</td><td style="text-align:left;">提示词、工作流与程序演化</td><td style="text-align:left;"><a href="https://arxiv.org/abs/2507.19457" class="external external-link">GEPA<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>、<a href="https://arxiv.org/abs/2408.08435" class="external external-link">ADAS<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>、<a href="https://arxiv.org/abs/2506.13131" class="external external-link">AlphaEvolve<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td></tr><tr><td style="text-align:left;">第六阶段</td><td style="text-align:left;">参数级适应与自博弈</td><td style="text-align:left;"><a href="https://arxiv.org/abs/2203.14465" class="external external-link">STaR<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>、<a href="https://arxiv.org/abs/2505.03335" class="external external-link">Absolute Zero<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>、<a href="https://arxiv.org/abs/2506.10943" class="external external-link">SEAL<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td></tr><tr><td style="text-align:left;">第七阶段</td><td style="text-align:left;">递归自修改、元改进与研究循环</td><td style="text-align:left;"><a href="https://arxiv.org/abs/2505.22954" class="external external-link">DGM<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>、<a href="https://arxiv.org/abs/2603.19461" class="external external-link">Hyperagents<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>、<a href="https://arxiv.org/abs/2609.26457" class="external external-link">AIDE²<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td></tr></tbody></table></div></div>
+<div class="el-h3"><h3 id="122-rsi-专题必读清单" data-heading="12.2 RSI 专题必读清单"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>12.2 RSI 专题必读清单<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#122-rsi-专题必读清单" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>下表按首次公开年份标注；近期方法链接主要指向预印本，版本更新以论文页面为准。</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:left;">工作</th><th style="text-align:center;">首次公开</th><th style="text-align:left;">核心学习点</th></tr></thead><tbody><tr><td style="text-align:left;"><a href="https://arxiv.org/abs/cs/0309048" class="external external-link">Gödel Machine<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:center;">2003</td><td style="text-align:left;">有形式化假设的自指式自修改理论</td></tr><tr><td style="text-align:left;"><a href="https://arxiv.org/abs/2203.14465" class="external external-link">STaR<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:center;">2022</td><td style="text-align:left;">筛选推理数据并迭代微调</td></tr><tr><td style="text-align:left;"><a href="https://arxiv.org/abs/2303.17651" class="external external-link">Self-Refine<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:center;">2023</td><td style="text-align:left;">无参数更新的输出自细化</td></tr><tr><td style="text-align:left;"><a href="https://arxiv.org/abs/2303.11366" class="external external-link">Reflexion<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:center;">2023</td><td style="text-align:left;">语言反馈与跨尝试记忆</td></tr><tr><td style="text-align:left;"><a href="https://arxiv.org/abs/2408.08435" class="external external-link">ADAS<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:center;">2024</td><td style="text-align:left;">自动搜索 Agent 设计</td></tr><tr><td style="text-align:left;"><a href="https://arxiv.org/abs/2505.22954" class="external external-link">DGM<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:center;">2025</td><td style="text-align:left;">Agent 代码自修改与开放式归档</td></tr><tr><td style="text-align:left;"><a href="https://arxiv.org/abs/2505.03335" class="external external-link">Absolute Zero<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:center;">2025</td><td style="text-align:left;">任务生成、代码验证与强化学习</td></tr><tr><td style="text-align:left;"><a href="https://arxiv.org/abs/2506.10943" class="external external-link">SEAL<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:center;">2025</td><td style="text-align:left;">学习生成有用的参数更新指令</td></tr><tr><td style="text-align:left;"><a href="https://arxiv.org/abs/2507.19457" class="external external-link">GEPA<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:center;">2025</td><td style="text-align:left;">基于文字反馈的提示词演化</td></tr><tr><td style="text-align:left;"><a href="https://arxiv.org/abs/2510.21614" class="external external-link">Huxley-Gödel Machine<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:center;">2025</td><td style="text-align:left;">当前性能与后续改进潜力的差异</td></tr><tr><td style="text-align:left;"><a href="https://arxiv.org/abs/2603.19461" class="external external-link">Hyperagents<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:center;">2026</td><td style="text-align:left;">可编辑的任务与元改进组件</td></tr><tr><td style="text-align:left;"><a href="https://arxiv.org/abs/2609.26457" class="external external-link">AIDE²<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></td><td style="text-align:center;">2026</td><td style="text-align:left;">研究 Agent 的递归效率改进</td></tr></tbody></table></div></div>
+<div class="el-h3"><h3 id="123-综述社区与实现入口" data-heading="12.3 综述、社区与实现入口"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>12.3 综述、社区与实现入口<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#123-综述社区与实现入口" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><a href="https://arxiv.org/abs/2507.21046" class="external external-link">A Survey of Self-Evolving Agents<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>：按改进对象、时间、机制与场景建立分类。</li>
+<li><span class="list-bullet"></span><a href="https://arxiv.org/abs/2607.07663" class="external external-link">Recursive Self-Improvement in AI<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>：区分有界自细化、评价机制与自主研究循环。</li>
+<li><span class="list-bullet"></span><a href="https://sakana.ai/rsi-lab/" class="external external-link">Sakana AI RSI Lab<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>：了解该团队对 RSI 的研究布局；具体效果应继续查阅相应论文。</li>
+<li><span class="list-bullet"></span><a href="https://github.com/jennyzzt/dgm" class="external external-link">DGM 官方代码<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>：阅读 Agent 自修改与评测组织。</li>
+<li><span class="list-bullet"></span><a href="https://github.com/facebookresearch/Hyperagents" class="external external-link">Hyperagents 官方代码<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>：阅读任务组件与元组件的可编辑实现。</li>
+<li><span class="list-bullet"></span><a href="https://github.com/karpathy/autoresearch" class="external external-link">autoresearch 官方仓库<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>：理解受限训练程序修改、实验预算与指标反馈。</li>
+<li><span class="list-bullet"></span><a href="https://modelcontextprotocol.io/" class="external external-link">MCP 文档<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>：学习标准化工具和数据连接。</li>
+<li><span class="list-bullet"></span><a href="https://docs.langchain.com/oss/python/langgraph/overview" class="external external-link">LangGraph 文档<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>：学习有状态 Agent 的执行图与运行时。</li>
+</ul></div>
+<div class="el-h2"><h2 id="十三本章自测" data-heading="十三、本章自测"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>十三、本章自测<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#十三本章自测" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-div"><div class="callout qa" data-callout="qa"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">Qa</div></div><div class="callout-content">
+<ol>
+<li>大模型生成了一个工具调用，是否意味着工具已经执行？</li>
+</ol>
+<p>不是。运行时还需要校验请求、执行功能并返回实际结果。</p>
+</div></div></div>
+<div class="el-div"><div class="callout qa" data-callout="qa"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">Qa</div></div><div class="callout-content">
+<ol start="2">
+<li>RAG、外部记忆和 LoRA 有什么区别？</li>
+</ol>
+<p>RAG 检索资料并放入当前上下文；外部记忆保存可再次使用的信息；LoRA 通过训练改变参数增量。</p>
+</div></div></div>
+<div class="el-div"><div class="callout qa" data-callout="qa"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">Qa</div></div><div class="callout-content">
+<ol start="3">
+<li>为什么 Agent 不能只根据计划文字判断任务完成？</li>
+</ol>
+<p>计划描述的是预期行动，任务完成需要工具或环境的实际反馈。</p>
+</div></div></div>
+<div class="el-div"><div class="callout qa" data-callout="qa"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">Qa</div></div><div class="callout-content">
+<ol start="4">
+<li>模型反复修改答案，是否已经证明 RSI？</li>
+</ol>
+<p>它展示了输出自细化。还需检查变化是否保留、是否跨任务有效，以及是否改善后续改进过程。</p>
+</div></div></div>
+<div class="el-div"><div class="callout qa" data-callout="qa"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">Qa</div></div><div class="callout-content">
+<ol start="5">
+<li>DGM 的改进是否一定更新底层大模型权重？</li>
+</ol>
+<p>不一定。其关键是 Agent 自身程序的修改与版本演化。</p>
+</div></div></div>
+<div class="el-div"><div class="callout qa" data-callout="qa"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">Qa</div></div><div class="callout-content">
+<ol start="6">
+<li>Hyperagents 相比单纯任务优化，多关注了什么？</li>
+</ol>
+<p>它允许生成修改的元层机制也被修改，直接研究如何改善后续改进过程。</p>
+</div></div></div>
+<div class="el-div"><div class="callout qa" data-callout="qa"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">Qa</div></div><div class="callout-content">
+<ol start="7">
+<li>“Zero Data”是否意味着模型没有任何预训练知识或外部验证？</li>
+</ol>
+<p>不是。需要按论文指定的训练阶段和数据定义理解，并检查基础模型、执行器与验证机制。</p>
+</div></div></div>
+<div class="el-div"><div class="callout qa" data-callout="qa"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">Qa</div></div><div class="callout-content">
+<ol start="8">
+<li>为什么当前任务得分高，不等于更会自我改进？</li>
+</ol>
+<p>当前解题能力与产生高质量后代版本的能力可以不同，需要单独测量改进效率和后续版本质量。</p>
+</div></div></div>
+<div class="el-div"><div class="callout qa" data-callout="qa"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">Qa</div></div><div class="callout-content">
+<ol start="9">
+<li>怎样避免把增加计算预算误认为自我改进？</li>
+</ol>
+<p>记录并控制推理、工具、训练及候选评测预算，同时报告质量—成本关系。</p>
+</div></div></div>
+<div class="el-div"><div class="callout info" data-callout="info"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">关联站内笔记</div></div><div class="callout-content">
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span><a href="../../../04-课题与方案/具身从入门到科研or求职/全文/零、具身大脑发展脉络" class="internal internal-link alias" data-slug="04-课题与方案/具身从入门到科研or求职/全文/零、具身大脑发展脉络">具身大脑发展脉络</a>（阶段 4：Agent 层、Harness 与 RSI 行业脉络定位）</li>
+<li><span class="list-bullet"></span><a href="../../../04-课题与方案/具身从入门到科研or求职/全文/具身智能基础模型四代演进速读（2022-2026）" class="internal internal-link alias" data-slug="04-课题与方案/具身从入门到科研or求职/全文/具身智能基础模型四代演进速读（2022-2026）">具身智能基础模型四代演进速读（2022–2026）</a></li>
+<li><span class="list-bullet"></span><a href="../../../02-综述与调研/robot-use-agent综述" class="internal internal-link" data-slug="02-综述与调研/robot-use-agent综述">Robot-use Agent综述</a> · Policy触发Agent与异常上报前沿调研</li>
+<li><span class="list-bullet"></span><a href="../../../01-知识基石/具身智能核心概念与黑话词典" class="internal internal-link" data-slug="01-知识基石/具身智能核心概念与黑话词典">具身智能核心概念与黑话词典</a></li>
+</ul>
+</div></div></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="desktop-only"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>关系图谱</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>目录</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#一先建立整体认识大模型agent-和-rsi-分别是什么" data-for="一先建立整体认识大模型agent-和-rsi-分别是什么">一、先建立整体认识：大模型、Agent 和 RSI 分别是什么？</a></li><li class="depth-1"><a href="#11-三个概念三个层次" data-for="11-三个概念三个层次">1.1 三个概念，三个层次</a></li><li class="depth-1"><a href="#12-一个重要区别系统变好了不一定意味着模型权重更新了" data-for="12-一个重要区别系统变好了不一定意味着模型权重更新了">1.2 一个重要区别：系统变好了，不一定意味着模型权重更新了</a></li><li class="depth-0"><a href="#二大模型基础从-token-到条件生成" data-for="二大模型基础从-token-到条件生成">二、大模型基础：从 Token 到条件生成</a></li><li class="depth-1"><a href="#21-token词表与上下文" data-for="21-token词表与上下文">2.1 Token、词表与上下文</a></li><li class="depth-1"><a href="#22-自回归语言建模逐步生成下一个-token" data-for="22-自回归语言建模逐步生成下一个-token">2.2 自回归语言建模：逐步生成下一个 Token</a></li><li class="depth-1"><a href="#23-transformer为什么能够结合上下文" data-for="23-transformer为什么能够结合上下文">2.3 Transformer：为什么能够结合上下文？</a></li><li class="depth-1"><a href="#24-densemoe-与推理模型" data-for="24-densemoe-与推理模型">2.4 Dense、MoE 与推理模型</a></li><li class="depth-1"><a href="#25-推理时还需要理解哪些概念" data-for="25-推理时还需要理解哪些概念">2.5 推理时还需要理解哪些概念？</a></li><li class="depth-0"><a href="#三大模型怎样训练预训练sft偏好优化与强化学习" data-for="三大模型怎样训练预训练sft偏好优化与强化学习">三、大模型怎样训练：预训练、SFT、偏好优化与强化学习</a></li><li class="depth-1"><a href="#31-常见训练阶段" data-for="31-常见训练阶段">3.1 常见训练阶段</a></li><li class="depth-1"><a href="#32-rlhfdpo-与-rlvr-分别是什么" data-for="32-rlhfdpo-与-rlvr-分别是什么">3.2 RLHF、DPO 与 RLVR 分别是什么？</a></li><li class="depth-1"><a href="#33-全量微调与-lora" data-for="33-全量微调与-lora">3.3 全量微调与 LoRA</a></li><li class="depth-1"><a href="#34-训练时学习与推理时改进" data-for="34-训练时学习与推理时改进">3.4 训练时学习与推理时改进</a></li><li class="depth-0"><a href="#四agent-基础把生成能力接到执行环境" data-for="四agent-基础把生成能力接到执行环境">四、Agent 基础：把生成能力接到执行环境</a></li><li class="depth-1"><a href="#41-agent-需要哪些组件" data-for="41-agent-需要哪些组件">4.1 Agent 需要哪些组件？</a></li><li class="depth-1"><a href="#42-工具调用模型提出请求运行时实际执行" data-for="42-工具调用模型提出请求运行时实际执行">4.2 工具调用：模型提出请求，运行时实际执行</a></li><li class="depth-1"><a href="#43-rag把外部知识放入当前上下文" data-for="43-rag把外部知识放入当前上下文">4.3 RAG：把外部知识放入当前上下文</a></li><li class="depth-1"><a href="#44-记忆与技能库" data-for="44-记忆与技能库">4.4 记忆与技能库</a></li><li class="depth-1"><a href="#45-mcp-与-agent-框架" data-for="45-mcp-与-agent-框架">4.5 MCP 与 Agent 框架</a></li><li class="depth-0"><a href="#五常见-agent-技术路线" data-for="五常见-agent-技术路线">五、常见 Agent 技术路线</a></li><li class="depth-1"><a href="#51-react结合推理行动与观测" data-for="51-react结合推理行动与观测">5.1 ReAct：结合推理、行动与观测</a></li><li class="depth-1"><a href="#52-计划执行验证" data-for="52-计划执行验证">5.2 计划—执行—验证</a></li><li class="depth-1"><a href="#53-推理时搜索与多候选选择" data-for="53-推理时搜索与多候选选择">5.3 推理时搜索与多候选选择</a></li><li class="depth-1"><a href="#54-多-agent-协作" data-for="54-多-agent-协作">5.4 多 Agent 协作</a></li><li class="depth-1"><a href="#55-一个最小执行循环" data-for="55-一个最小执行循环">5.5 一个最小执行循环</a></li><li class="depth-0"><a href="#六rsi-专题什么才是递归自我改进" data-for="六rsi-专题什么才是递归自我改进">六、RSI 专题：什么才是递归自我改进？</a></li><li class="depth-1"><a href="#61-从一次改进到改进过程的递归" data-for="61-从一次改进到改进过程的递归">6.1 从一次改进，到改进过程的递归</a></li><li class="depth-1"><a href="#62-三个判断问题" data-for="62-三个判断问题">6.2 三个判断问题</a></li><li class="depth-1"><a href="#63-理论起点gödel-machine" data-for="63-理论起点gödel-machine">6.3 理论起点：Gödel Machine</a></li><li class="depth-0"><a href="#七目前-rsi-及其相邻技术的七条路线" data-for="七目前-rsi-及其相邻技术的七条路线">七、目前 RSI 及其相邻技术的七条路线</a></li><li class="depth-1"><a href="#路线一输出级自细化先批评再修改" data-for="路线一输出级自细化先批评再修改">路线一：输出级自细化——先批评，再修改</a></li><li class="depth-1"><a href="#路线二记忆与技能积累把经验留下来" data-for="路线二记忆与技能积累把经验留下来">路线二：记忆与技能积累——把经验留下来</a></li><li class="depth-1"><a href="#路线三提示词与工作流优化优化模型外部配置" data-for="路线三提示词与工作流优化优化模型外部配置">路线三：提示词与工作流优化——优化模型外部配置</a></li><li class="depth-1"><a href="#路线四程序演化与算法发现生成可验证的候选程序" data-for="路线四程序演化与算法发现生成可验证的候选程序">路线四：程序演化与算法发现——生成可验证的候选程序</a></li><li class="depth-1"><a href="#路线五agent-自身代码修改让系统改写自己" data-for="路线五agent-自身代码修改让系统改写自己">路线五：Agent 自身代码修改——让系统改写自己</a></li><li class="depth-1"><a href="#路线六合成数据自博弈与权重更新把改进写入参数" data-for="路线六合成数据自博弈与权重更新把改进写入参数">路线六：合成数据、自博弈与权重更新——把改进写入参数</a></li><li class="depth-1"><a href="#路线七元改进与自动研究循环改进如何改进" data-for="路线七元改进与自动研究循环改进如何改进">路线七：元改进与自动研究循环——改进“如何改进”</a></li><li class="depth-0"><a href="#八rsi-代表案例详解" data-for="八rsi-代表案例详解">八、RSI 代表案例详解</a></li><li class="depth-1"><a href="#81-dgm自修改与开放式归档" data-for="81-dgm自修改与开放式归档">8.1 DGM：自修改与开放式归档</a></li><li class="depth-1"><a href="#82-hyperagents任务-agent-与元-agent-一起可编辑" data-for="82-hyperagents任务-agent-与元-agent-一起可编辑">8.2 Hyperagents：任务 Agent 与元 Agent 一起可编辑</a></li><li class="depth-1"><a href="#83-seal让模型学习产生有用的自编辑指令" data-for="83-seal让模型学习产生有用的自编辑指令">8.3 SEAL：让模型学习产生有用的自编辑指令</a></li><li class="depth-1"><a href="#84-aide递归改进研究-agent-的研究效率" data-for="84-aide递归改进研究-agent-的研究效率">8.4 AIDE²：递归改进研究 Agent 的研究效率</a></li><li class="depth-1"><a href="#85-进一步理解当前任务得分与未来改进潜力可能不同" data-for="85-进一步理解当前任务得分与未来改进潜力可能不同">8.5 进一步理解：当前任务得分与未来改进潜力可能不同</a></li><li class="depth-0"><a href="#九怎样判断自我改进是否成立" data-for="九怎样判断自我改进是否成立">九、怎样判断“自我改进”是否成立？</a></li><li class="depth-1"><a href="#91-六个核心检查项" data-for="91-六个核心检查项">9.1 六个核心检查项</a></li><li class="depth-1"><a href="#92-区分开发选择与最终测试" data-for="92-区分开发选择与最终测试">9.2 区分开发、选择与最终测试</a></li><li class="depth-1"><a href="#93-外部验证也有适用范围" data-for="93-外部验证也有适用范围">9.3 外部验证也有适用范围</a></li><li class="depth-1"><a href="#94-当前证据支持到哪一步" data-for="94-当前证据支持到哪一步">9.4 当前证据支持到哪一步？</a></li><li class="depth-0"><a href="#十大模型agent世界模型与具身智能如何连接" data-for="十大模型agent世界模型与具身智能如何连接">十、大模型、Agent、世界模型与具身智能如何连接？</a></li><li class="depth-1"><a href="#101-一种常见的分层设计" data-for="101-一种常见的分层设计">10.1 一种常见的分层设计</a></li><li class="depth-1"><a href="#102-语言计划需要与可执行能力对接" data-for="102-语言计划需要与可执行能力对接">10.2 语言计划需要与可执行能力对接</a></li><li class="depth-1"><a href="#103-rsi-在具身方向可以从哪里入手" data-for="103-rsi-在具身方向可以从哪里入手">10.3 RSI 在具身方向可以从哪里入手？</a></li><li class="depth-0"><a href="#十一推荐入门实验与评测" data-for="十一推荐入门实验与评测">十一、推荐入门实验与评测</a></li><li class="depth-1"><a href="#实验-a搭建一个可验证的工具-agent" data-for="实验-a搭建一个可验证的工具-agent">实验 A：搭建一个可验证的工具 Agent</a></li><li class="depth-1"><a href="#实验-b比较三种改进机制" data-for="实验-b比较三种改进机制">实验 B：比较三种“改进”机制</a></li><li class="depth-1"><a href="#实验-c构建受限的-agent-改进循环" data-for="实验-c构建受限的-agent-改进循环">实验 C：构建受限的 Agent 改进循环</a></li><li class="depth-1"><a href="#实验-d连接具身仿真" data-for="实验-d连接具身仿真">实验 D：连接具身仿真</a></li><li class="depth-1"><a href="#常见-agent-benchmark" data-for="常见-agent-benchmark">常见 Agent benchmark</a></li><li class="depth-0"><a href="#十二学习路线与论文清单" data-for="十二学习路线与论文清单">十二、学习路线与论文清单</a></li><li class="depth-1"><a href="#121-推荐学习顺序" data-for="121-推荐学习顺序">12.1 推荐学习顺序</a></li><li class="depth-1"><a href="#122-rsi-专题必读清单" data-for="122-rsi-专题必读清单">12.2 RSI 专题必读清单</a></li><li class="depth-1"><a href="#123-综述社区与实现入口" data-for="123-综述社区与实现入口">12.3 综述、社区与实现入口</a></li><li class="depth-0"><a href="#十三本章自测" data-for="十三本章自测">十三、本章自测</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>反向链接</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../../../" class="internal">张煜的笔记</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.5.0</a> © 2026</p><ul></ul></footer></div></div></body><script src="../../../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../../../static/resource-after-839fec2f.js" type="application/javascript" data-persist="true"></script><script src="../../../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../../../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../../../static/resource-after-4d17ca64.js" type="application/javascript" data-persist="true"></script><script src="../../../static/katex/copy-tex.min.js" type="application/javascript" data-persist="true"></script><script src="../../../postscript-a44a7d89.js" type="module" data-persist="true"></script></html>
