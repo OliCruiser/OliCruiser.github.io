@@ -10,61 +10,61 @@
     <link>https://olicruiser.github.io/</link>
     <guid>https://olicruiser.github.io/</guid>
     <description><![CDATA[  具身智能研究笔记 · 知识基石 / 综述调研 / 论文精读 手机阅读 顶部工具栏：放大镜 = 全文搜索，☀/🌙 = 深浅色，书本 = 阅读模式。 图表点一下全屏查看，双指缩放、单指拖动；表格和代码块可以左右滑动。 00 导航 具身智能论文精读与研讨工作流规范 01 知识基石 3Blue1Brown：压缩即智能（交叉熵与信息论直觉） 机器人正逆运动学解算：从旋量指数积到数值差分 IK 具身智能核心概念与黑话词典 02 综述与调研 世界模型与世界动作模型 (WM → JEPA → WAM) 体系综述 视觉-语言-动作模型 (VLA) 演化谱系全景综述 Robot-use Agent 前沿技术调... ]]></description>
-    <pubDate>Sat, 19 Dec 2026 01:55:18 GMT</pubDate>
-  </item><item>
-    <title>大模型与agent基础</title>
-    <link>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E4%B8%8Eagent%E5%9F%BA%E7%A1%80</link>
-    <guid>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E4%B8%8Eagent%E5%9F%BA%E7%A1%80</guid>
-    <description><![CDATA[ 本章目标 理解大模型如何训练和生成，掌握 Agent 的工具、记忆、规划与反馈机制，理解它们如何连接机器人系统；重点介绍 RSI（Recursive Self-Improvement，递归自我改进）的主要路线、代表工作与评测方法。 1. ]]></description>
-    <pubDate>Sat, 19 Dec 2026 01:55:18 GMT</pubDate>
-  </item><item>
-    <title>用证据讲清一次机器人失败</title>
-    <link>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-15-%E7%94%A8%E8%AF%81%E6%8D%AE%E8%AE%B2%E6%B8%85%E4%B8%80%E6%AC%A1%E6%9C%BA%E5%99%A8%E4%BA%BA%E5%A4%B1%E8%B4%A5</link>
-    <guid>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-15-%E7%94%A8%E8%AF%81%E6%8D%AE%E8%AE%B2%E6%B8%85%E4%B8%80%E6%AC%A1%E6%9C%BA%E5%99%A8%E4%BA%BA%E5%A4%B1%E8%B4%A5</guid>
-    <description><![CDATA[ ← 上一课 · 四周课表 · 课程索引 2027-01-15 · 周五 · 第 19 课 · 40 分钟 10:30–10:40 阅读 · 15:30–15:50 动手 · 18:15–18:25 自测 今天的安排 读 10 分钟 项目 5 高频面试问题，选控制频率、动作块或成功率中的一道。 做 20 分钟 把四周成果压成一页。放上一次失败的时间线、一处接口证据、一个对照结果和下一步实验。录一段 90 秒讲解，可让 GPT 只追问一个反例。 自测 10 分钟 在“相机被遮挡”这个新条件下，原判断规则还成立吗？你会补采哪个信号？ 今日讲义 讲清一次失败要靠四样东西：时间线、一处接口证据、一个对照... ]]></description>
-    <pubDate>Sat, 19 Dec 2026 01:55:18 GMT</pubDate>
+    <pubDate>Sat, 19 Dec 2026 10:18:22 GMT</pubDate>
   </item><item>
     <title>一本通课程索引（53页）</title>
     <link>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/%E4%B8%80%E6%9C%AC%E9%80%9A%E8%AF%BE%E7%A8%8B%E7%B4%A2%E5%BC%95%EF%BC%8853%E9%A1%B5%EF%BC%89</link>
     <guid>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/%E4%B8%80%E6%9C%AC%E9%80%9A%E8%AF%BE%E7%A8%8B%E7%B4%A2%E5%BC%95%EF%BC%8853%E9%A1%B5%EF%BC%89</guid>
     <description><![CDATA[ 四周课表 · 第一课 · 已有的 Agent 笔记 具身智能一本通 · 53 页学习索引 2026-12-19 两轮扫读 · 点章节名可在已登录的飞书账号里阅读原文。各页要点来自 MiniMax 的课程摘要，实验数字以原论文和自己的复现记录为准。 先用一次抓取失败串起全书 假设夹爪已经合上，杯子还在桌上，系统却开始往下一步走。先把日志停在这一步，分开看三件事。 要查明的问题 对应章节 这次留下什么 系统凭什么判定抓取成功？ 技术路线汇总和分析 · RUA 汇总 写出策略能看见的证据，另列评测器才知道的真值 哪一步应该重试？什么时候该请模型重新规划？ Code as policy 第 6、12 ... ]]></description>
-    <pubDate>Sat, 19 Dec 2026 01:55:18 GMT</pubDate>
+    <pubDate>Sat, 19 Dec 2026 10:18:22 GMT</pubDate>
   </item><item>
-    <title>分开评估理解和执行</title>
-    <link>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-14-%E5%88%86%E5%BC%80%E8%AF%84%E4%BC%B0%E7%90%86%E8%A7%A3%E5%92%8C%E6%89%A7%E8%A1%8C</link>
-    <guid>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-14-%E5%88%86%E5%BC%80%E8%AF%84%E4%BC%B0%E7%90%86%E8%A7%A3%E5%92%8C%E6%89%A7%E8%A1%8C</guid>
-    <description><![CDATA[ ← 上一课 · 四周课表 · 课程索引 · 下一课 → 2027-01-14 · 周四 · 第 18 课 · 60 分钟 10:30–10:55 阅读 · 15:30–15:55 动手 · 18:15–18:25 自测 今天的安排 读 25 分钟 10 分钟读 具身 Bench 汇总②、⑤，区分基础操作和换布局。15 分钟读 具身 Agent 前沿 §36.1–36.2，分开记判断对错和执行结果。 做 25 分钟 用文末 A–F 做相同六条记录的配对比较。旧规则看夹爪，新规则看杯子是否随动。统计错误放行、正确放行、额外介入。先写分母再计算。 自测 10 分钟 为什么可以比较放行判断，却不能据此... ]]></description>
-    <pubDate>Sat, 19 Dec 2026 01:55:18 GMT</pubDate>
+    <title>大模型与agent基础</title>
+    <link>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E4%B8%8Eagent%E5%9F%BA%E7%A1%80</link>
+    <guid>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E4%B8%8Eagent%E5%9F%BA%E7%A1%80</guid>
+    <description><![CDATA[ 本章目标 理解大模型如何训练和生成，掌握 Agent 的工具、记忆、规划与反馈机制，理解它们如何连接机器人系统；重点介绍 RSI（Recursive Self-Improvement，递归自我改进）的主要路线、代表工作与评测方法。 1. ]]></description>
+    <pubDate>Sat, 19 Dec 2026 10:18:22 GMT</pubDate>
   </item><item>
-    <title>世界模型怎样改变决策</title>
-    <link>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-12-%E4%B8%96%E7%95%8C%E6%A8%A1%E5%9E%8B%E6%80%8E%E6%A0%B7%E6%94%B9%E5%8F%98%E5%86%B3%E7%AD%96</link>
-    <guid>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-12-%E4%B8%96%E7%95%8C%E6%A8%A1%E5%9E%8B%E6%80%8E%E6%A0%B7%E6%94%B9%E5%8F%98%E5%86%B3%E7%AD%96</guid>
-    <description><![CDATA[ ← 上一课 · 四周课表 · 课程索引 · 下一课 → 2027-01-12 · 周二 · 第 16 课 · 60 分钟 10:30–10:55 阅读 · 15:30–15:55 动手 · 18:15–18:25 自测 今天的安排 读 25 分钟 世界模型基础第四部分，再看技术路线 §4.1。 做 25 分钟 给同一状态两个候选动作，如继续搬运、改变视角复查。写出要预测的下一步现象，以及哪种预测会改变选择。 自测 10 分钟 预想的未来和真机刚采到的观测，各能支持什么结论？ 今日讲义 世界模型是学出来的内部预测模型，描述环境变化规律。它改变决策有三种方式：执行时规划、训练时学策略、生成数据或中... ]]></description>
-    <pubDate>Sat, 19 Dec 2026 01:55:18 GMT</pubDate>
+    <title>用证据讲清一次机器人失败</title>
+    <link>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-15-%E7%94%A8%E8%AF%81%E6%8D%AE%E8%AE%B2%E6%B8%85%E4%B8%80%E6%AC%A1%E6%9C%BA%E5%99%A8%E4%BA%BA%E5%A4%B1%E8%B4%A5</link>
+    <guid>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-15-%E7%94%A8%E8%AF%81%E6%8D%AE%E8%AE%B2%E6%B8%85%E4%B8%80%E6%AC%A1%E6%9C%BA%E5%99%A8%E4%BA%BA%E5%A4%B1%E8%B4%A5</guid>
+    <description><![CDATA[ ← 上一课 · 四周课表 · 课程索引 2027-01-15 · 周五 · 第 19 课 · 40 分钟 10:30–10:40 阅读 · 15:30–15:50 动手 · 18:15–18:25 自测 今天的安排 读 10 分钟 项目 5 高频面试问题，选控制频率、动作块或成功率中的一道。 做 20 分钟 把四周成果压成一页。放上一次失败的时间线、一处接口证据、一个对照结果和下一步实验。录一段 90 秒讲解，可让 GPT 只追问一个反例。 自测 10 分钟 在“相机被遮挡”这个新条件下，原判断规则还成立吗？你会补采哪个信号？ 今日讲义 讲清一次失败要靠四样东西：时间线、一处接口证据、一个对照... ]]></description>
+    <pubDate>Sat, 19 Dec 2026 10:18:22 GMT</pubDate>
   </item><item>
     <title>纠正示范与奖励信号</title>
     <link>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-13-%E7%BA%A0%E6%AD%A3%E7%A4%BA%E8%8C%83%E4%B8%8E%E5%A5%96%E5%8A%B1%E4%BF%A1%E5%8F%B7</link>
     <guid>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-13-%E7%BA%A0%E6%AD%A3%E7%A4%BA%E8%8C%83%E4%B8%8E%E5%A5%96%E5%8A%B1%E4%BF%A1%E5%8F%B7</guid>
     <description><![CDATA[ ← 上一课 · 四周课表 · 课程索引 · 下一课 → 2027-01-13 · 周三 · 第 17 课 · 60 分钟 10:30–10:55 阅读 · 15:30–15:55 动手 · 18:15–18:25 自测 今天的安排 读 25 分钟 模仿学习基础第三部分和强化学习与决策基础第六部分，只比较纠正示范与奖励。 做 25 分钟 拿一条失败回放，列出补恢复示范需要的动作标签、用结果评价恢复需要的信号。挑一种当前数据支持的方法，写明缺什么。 自测 10 分钟 只有最终失败标记时，能直接知道中途该做哪个动作吗？ 今日讲义 纠正示范给的是“该状态下做什么”的动作标签，奖励给的是“这样做结果好不... ]]></description>
-    <pubDate>Sat, 19 Dec 2026 01:55:18 GMT</pubDate>
+    <pubDate>Sat, 19 Dec 2026 10:18:22 GMT</pubDate>
   </item><item>
-    <title>用回放定位抓取偏差</title>
-    <link>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-08-%E7%94%A8%E5%9B%9E%E6%94%BE%E5%AE%9A%E4%BD%8D%E6%8A%93%E5%8F%96%E5%81%8F%E5%B7%AE</link>
-    <guid>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-08-%E7%94%A8%E5%9B%9E%E6%94%BE%E5%AE%9A%E4%BD%8D%E6%8A%93%E5%8F%96%E5%81%8F%E5%B7%AE</guid>
-    <description><![CDATA[ ← 上一课 · 四周课表 · 课程索引 · 下一课 → 2027-01-08 · 周五 · 第 14 课 · 40 分钟 10:30–10:40 阅读 · 15:30–15:50 动手 · 18:15–18:25 自测 今天的安排 读 10 分钟 数据采集与数据工程范式第四节第 6 项，看真机闭环改过的版本。 做 20 分钟 假设同一个抓杯动作总向右偏。写下“坐标变换有误”和“图像过时”各自的预测，设计一个只用回放就能做的排查。 自测 10 分钟 目标静止与运动时，哪种错误可能随速度变大？还缺哪条证据？ 今日讲义 抓取总往右偏，可以先比较两个简化假设。在相机、坐标系和姿态都固定时，恒定平移标定... ]]></description>
-    <pubDate>Sat, 19 Dec 2026 01:55:18 GMT</pubDate>
+    <title>分开评估理解和执行</title>
+    <link>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-14-%E5%88%86%E5%BC%80%E8%AF%84%E4%BC%B0%E7%90%86%E8%A7%A3%E5%92%8C%E6%89%A7%E8%A1%8C</link>
+    <guid>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-14-%E5%88%86%E5%BC%80%E8%AF%84%E4%BC%B0%E7%90%86%E8%A7%A3%E5%92%8C%E6%89%A7%E8%A1%8C</guid>
+    <description><![CDATA[ ← 上一课 · 四周课表 · 课程索引 · 下一课 → 2027-01-14 · 周四 · 第 18 课 · 60 分钟 10:30–10:55 阅读 · 15:30–15:55 动手 · 18:15–18:25 自测 今天的安排 读 25 分钟 10 分钟读 具身 Bench 汇总②、⑤，区分基础操作和换布局。15 分钟读 具身 Agent 前沿 §36.1–36.2，分开记判断对错和执行结果。 做 25 分钟 用文末 A–F 做相同六条记录的配对比较。旧规则看夹爪，新规则看杯子是否随动。统计错误放行、正确放行、额外介入。先写分母再计算。 自测 10 分钟 为什么可以比较放行判断，却不能据此... ]]></description>
+    <pubDate>Sat, 19 Dec 2026 10:18:22 GMT</pubDate>
   </item><item>
     <title>什么时候请 Agent 介入</title>
     <link>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-11-%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E8%AF%B7-agent-%E4%BB%8B%E5%85%A5</link>
     <guid>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-11-%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E8%AF%B7-agent-%E4%BB%8B%E5%85%A5</guid>
     <description><![CDATA[ ← 上一课 · 四周课表 · 课程索引 · 下一课 → 2027-01-11 · 周一 · 第 15 课 · 35 分钟 10:30–10:45 阅读 · 15:30–15:45 动手 · 18:15–18:20 自测 今天的安排 读 15 分钟 技术路线 §5.1–5.3，接Code as policy §12.6。 做 15 分钟 把前面失败分成三类。目标仍可见但抓空、目标被遮挡、目标位置已变化。分别写一条继续、局部恢复或请求重新规划的条件。 自测 5 分钟 写一个“明明能局部处理，却多叫了一次模型”的例子。 今日讲义 决定要不要调用 Agent，先看这一步缺什么。若已有可靠信号和明确规则... ]]></description>
-    <pubDate>Sat, 19 Dec 2026 01:55:18 GMT</pubDate>
+    <pubDate>Sat, 19 Dec 2026 10:18:22 GMT</pubDate>
   </item><item>
-    <title>一条样本怎样进入训练</title>
-    <link>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-06-%E4%B8%80%E6%9D%A1%E6%A0%B7%E6%9C%AC%E6%80%8E%E6%A0%B7%E8%BF%9B%E5%85%A5%E8%AE%AD%E7%BB%83</link>
-    <guid>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-06-%E4%B8%80%E6%9D%A1%E6%A0%B7%E6%9C%AC%E6%80%8E%E6%A0%B7%E8%BF%9B%E5%85%A5%E8%AE%AD%E7%BB%83</guid>
-    <description><![CDATA[ ← 上一课 · 四周课表 · 课程索引 · 下一课 → 2027-01-06 · 周三 · 第 12 课 · 60 分钟 10:30–10:55 阅读 · 15:30–15:55 动手 · 18:15–18:25 自测 今天的安排 读 25 分钟 项目 3 第 2 项，沿 train_pytorch.py 的数据变换读，先不看下一节。 做 25 分钟 追一条样本，从原始记录到训练输入。写出图像、机器人状态、动作分别发生了什么变化。给每一步标上“找到依据”或“待核对”。 自测 10 分钟 选一个你怀疑多出来的步骤。要查哪一处配置才能确定？ 今日讲义 今天追踪一条样本从原始记录到模型输入的变化。项... ]]></description>
-    <pubDate>Sat, 19 Dec 2026 01:55:18 GMT</pubDate>
+    <title>世界模型怎样改变决策</title>
+    <link>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-12-%E4%B8%96%E7%95%8C%E6%A8%A1%E5%9E%8B%E6%80%8E%E6%A0%B7%E6%94%B9%E5%8F%98%E5%86%B3%E7%AD%96</link>
+    <guid>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-12-%E4%B8%96%E7%95%8C%E6%A8%A1%E5%9E%8B%E6%80%8E%E6%A0%B7%E6%94%B9%E5%8F%98%E5%86%B3%E7%AD%96</guid>
+    <description><![CDATA[ ← 上一课 · 四周课表 · 课程索引 · 下一课 → 2027-01-12 · 周二 · 第 16 课 · 60 分钟 10:30–10:55 阅读 · 15:30–15:55 动手 · 18:15–18:25 自测 今天的安排 读 25 分钟 世界模型基础第四部分，再看技术路线 §4.1。 做 25 分钟 给同一状态两个候选动作，如继续搬运、改变视角复查。写出要预测的下一步现象，以及哪种预测会改变选择。 自测 10 分钟 预想的未来和真机刚采到的观测，各能支持什么结论？ 今日讲义 世界模型是学出来的内部预测模型，描述环境变化规律。它改变决策有三种方式：执行时规划、训练时学策略、生成数据或中... ]]></description>
+    <pubDate>Sat, 19 Dec 2026 10:18:22 GMT</pubDate>
+  </item><item>
+    <title>真机部署的训推一致性</title>
+    <link>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-07-%E7%9C%9F%E6%9C%BA%E9%83%A8%E7%BD%B2%E7%9A%84%E8%AE%AD%E6%8E%A8%E4%B8%80%E8%87%B4%E6%80%A7</link>
+    <guid>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-07-%E7%9C%9F%E6%9C%BA%E9%83%A8%E7%BD%B2%E7%9A%84%E8%AE%AD%E6%8E%A8%E4%B8%80%E8%87%B4%E6%80%A7</guid>
+    <description><![CDATA[ ← 上一课 · 四周课表 · 课程索引 · 下一课 → 2027-01-07 · 周四 · 第 13 课 · 60 分钟 10:30–10:55 阅读 · 15:30–15:55 动手 · 18:15–18:25 自测 今天的安排 读 25 分钟 项目 4 开头勘误及第一部分，再看数据采集与数据工程范式第五节。 做 25 分钟 核对昨天的猜测。并排写训练和部署的相机顺序、动作单位、绝对或增量、归一化、夹爪方向。用一个已知值做往返检查。 自测 10 分钟 若训练时 0 表示开，执行端 0 表示合，如何在离线回放中发现？ 今日讲义 先核对项目 4 开头的勘误。课件中的 Disturbance 是作... ]]></description>
+    <pubDate>Sat, 19 Dec 2026 10:18:22 GMT</pubDate>
+  </item><item>
+    <title>用回放定位抓取偏差</title>
+    <link>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-08-%E7%94%A8%E5%9B%9E%E6%94%BE%E5%AE%9A%E4%BD%8D%E6%8A%93%E5%8F%96%E5%81%8F%E5%B7%AE</link>
+    <guid>https://olicruiser.github.io/04-%E8%AF%BE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%A1%88/%E5%85%B7%E8%BA%AB%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E7%A7%91%E7%A0%94or%E6%B1%82%E8%81%8C/%E7%AC%94%E8%AE%B0/%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0/2027-01-08-%E7%94%A8%E5%9B%9E%E6%94%BE%E5%AE%9A%E4%BD%8D%E6%8A%93%E5%8F%96%E5%81%8F%E5%B7%AE</guid>
+    <description><![CDATA[ ← 上一课 · 四周课表 · 课程索引 · 下一课 → 2027-01-08 · 周五 · 第 14 课 · 40 分钟 10:30–10:40 阅读 · 15:30–15:50 动手 · 18:15–18:25 自测 今天的安排 读 10 分钟 数据采集与数据工程范式第四节第 6 项，看真机闭环改过的版本。 做 20 分钟 假设同一个抓杯动作总向右偏。写下“坐标变换有误”和“图像过时”各自的预测，设计一个只用回放就能做的排查。 自测 10 分钟 目标静止与运动时，哪种错误可能随速度变大？还缺哪条证据？ 今日讲义 抓取总往右偏，可以先比较两个简化假设。在相机、坐标系和姿态都固定时，恒定平移标定... ]]></description>
+    <pubDate>Sat, 19 Dec 2026 10:18:22 GMT</pubDate>
   </item>
     </channel>
   </rss>
